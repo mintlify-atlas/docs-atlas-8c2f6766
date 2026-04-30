@@ -1,0 +1,239 @@
+---
+title: "How to file bugs and submit pull requests to Handy"
+description: "Learn how to report bugs, suggest features, and submit code contributions to Handy — the free, open source offline speech-to-text desktop app."
+---
+
+Handy is an open source project and welcomes contributions from developers of all skill levels. Whether you are fixing a bug, improving documentation, or helping translate the app into a new language, your work makes Handy better for everyone. This page covers everything you need to get started.
+
+<Warning>
+  **Feature freeze is active.** Handy currently has 60+ open bugs to fix. Pull requests for new features that the community has not explicitly requested will be rejected. If you have an idea for a feature, gather community support via [GitHub Discussions](https://github.com/cjpais/Handy/discussions) before writing any code. Bug fixes, stability improvements, and documentation updates are always welcome.
+</Warning>
+
+## Philosophy
+
+Handy aims to be the most forkable speech-to-text app — not necessarily the most feature-rich one. Every contribution should support these principles:
+
+<CardGroup cols={2}>
+  <Card title="Simplicity" icon="minimize">
+    Clear, maintainable code over clever solutions.
+  </Card>
+  <Card title="Extensibility" icon="puzzle-piece">
+    Easy for others to fork, customize, and build upon.
+  </Card>
+  <Card title="Privacy" icon="lock">
+    Everything local and offline — no cloud dependencies.
+  </Card>
+  <Card title="Accessibility" icon="universal-access">
+    Free tooling that belongs in everyone's hands.
+  </Card>
+</CardGroup>
+
+## Reporting bugs
+
+Before you open a new issue, do these checks:
+
+1. **Search existing issues** at [github.com/cjpais/Handy/issues](https://github.com/cjpais/Handy/issues) — open and closed.
+2. **Check discussions** at [github.com/cjpais/Handy/discussions](https://github.com/cjpais/Handy/discussions).
+3. **Try the latest release** to see if the issue is already fixed.
+4. **Enable debug mode** with **Cmd/Ctrl+Shift+D** to gather diagnostic information.
+
+When you open a bug report, include the following information:
+
+**System information:**
+- App version (found in **Settings → About**)
+- Operating system (e.g., macOS 14.1, Windows 11, Ubuntu 22.04)
+- CPU (e.g., Apple M2, Intel i7-12700K, AMD Ryzen 7 5800X)
+- GPU (e.g., Apple M2 GPU, NVIDIA RTX 4080, Intel UHD Graphics)
+
+**Bug details:**
+- Clear description of the bug
+- Steps to reproduce
+- Expected vs. actual behavior
+- Screenshots or logs if applicable
+- Output from debug mode if relevant
+
+Use the [Bug Report template](https://github.com/cjpais/Handy/issues/new?template=bug_report.md) when creating your issue.
+
+## Requesting features
+
+Feature requests belong in [GitHub Discussions](https://github.com/cjpais/Handy/discussions), not in the issue tracker. Keeping issues focused on bugs makes it easier to track and prioritize fixes.
+
+Before opening a new discussion, search for existing ones — popular requests like [post-processing](https://github.com/cjpais/Handy/discussions/168) and [keyboard shortcuts](https://github.com/cjpais/Handy/discussions/211) already have active threads.
+
+When you open a discussion, describe the problem you are trying to solve, your proposed solution, any alternatives you considered, and how the feature fits Handy's philosophy.
+
+## Setting up the development environment
+
+### Prerequisites
+
+- [Rust](https://rustup.rs/) (latest stable)
+- [Bun](https://bun.sh/) package manager
+- Platform-specific build tools — see [BUILD.md](https://github.com/cjpais/Handy/blob/main/BUILD.md) for details
+
+### Environment setup
+
+<Steps>
+  <Step title="Fork and clone the repository">
+    Fork [cjpais/Handy](https://github.com/cjpais/Handy) on GitHub, then clone your fork and add the upstream remote:
+
+    ```bash
+    git clone git@github.com:YOUR_USERNAME/Handy.git
+    cd Handy
+    git remote add upstream git@github.com:cjpais/Handy.git
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    ```bash
+    bun install
+    ```
+  </Step>
+
+  <Step title="Download the required VAD model">
+    Handy uses a Silero VAD model for voice activity detection. Download it before running the app:
+
+    ```bash
+    mkdir -p src-tauri/resources/models
+    curl -o src-tauri/resources/models/silero_vad_v4.onnx https://blob.handy.computer/silero_vad_v4.onnx
+    ```
+  </Step>
+
+  <Step title="Run in development mode">
+    ```bash
+    bun run tauri dev
+    ```
+
+    On macOS, if you encounter a cmake error:
+
+    ```bash
+    CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run tauri dev
+    ```
+  </Step>
+</Steps>
+
+## Making code contributions
+
+### Before you write any code
+
+This step is critical. Before starting work, search both open **and closed** issues and pull requests:
+
+- [Open issues](https://github.com/cjpais/Handy/issues)
+- [Closed issues](https://github.com/cjpais/Handy/issues?q=is%3Aissue+is%3Aclosed)
+- [Open PRs](https://github.com/cjpais/Handy/pulls)
+- [Closed PRs](https://github.com/cjpais/Handy/pulls?q=is%3Apr+is%3Aclosed)
+
+If you want to revisit a previously closed issue or PR, provide a strong argument for why it should be reconsidered, gather community feedback in [Discussions](https://github.com/cjpais/Handy/discussions) first, and link to that discussion in your PR.
+
+<Note>
+  PRs backed by community support are significantly more likely to be merged. Start a discussion, gather feedback, and link to it in your PR. It is not strictly required, but it meaningfully improves your chances.
+</Note>
+
+### Contribution workflow
+
+<Steps>
+  <Step title="Create a branch">
+    ```bash
+    git checkout -b fix/your-bug-fix
+    # or
+    git checkout -b feature/your-feature-name
+    ```
+  </Step>
+
+  <Step title="Make your changes">
+    Write clean, maintainable code. Follow existing patterns and add comments for complex logic. Keep commits focused and atomic.
+  </Step>
+
+  <Step title="Test thoroughly">
+    - Run the app in development mode: `bun run tauri dev`
+    - Test on your target platform
+    - Verify existing functionality still works
+    - Test edge cases and error conditions
+    - Use debug mode (**Cmd/Ctrl+Shift+D**) to verify audio and transcription behavior
+
+    When ready, also test the production build:
+
+    ```bash
+    bun run tauri build
+    ```
+  </Step>
+
+  <Step title="Commit with conventional commit messages">
+    ```bash
+    git add .
+    git commit -m "fix: describe the bug fix"
+    ```
+
+    Use the appropriate prefix:
+
+    | Prefix | When to use |
+    | ------ | ----------- |
+    | `feat:` | New features |
+    | `fix:` | Bug fixes |
+    | `docs:` | Documentation changes |
+    | `refactor:` | Code restructuring without behavior change |
+    | `test:` | Test additions or changes |
+    | `chore:` | Maintenance tasks |
+  </Step>
+
+  <Step title="Keep your fork up to date">
+    ```bash
+    git fetch upstream
+    git rebase upstream/main
+    ```
+  </Step>
+
+  <Step title="Push and open a pull request">
+    ```bash
+    git push origin fix/your-bug-fix
+    ```
+
+    Go to [github.com/cjpais/Handy](https://github.com/cjpais/Handy) and click **New Pull Request**. Fill out the PR template completely, including:
+
+    - A clear description of the change
+    - Links to related issues or discussions
+    - Evidence of community support (especially for features)
+    - How you tested the change
+    - Screenshots or videos if applicable
+    - Any breaking changes
+  </Step>
+</Steps>
+
+## Code style
+
+**Rust:**
+- Run `cargo fmt` and `cargo clippy` before committing.
+- Handle errors explicitly — avoid `unwrap` in production code.
+- Use descriptive names and add doc comments for public APIs.
+
+**TypeScript / React:**
+- Use strict TypeScript; avoid `any` types.
+- Use functional components with hooks.
+- Use Tailwind CSS for styling.
+- Keep components small and focused.
+
+**General:**
+- Write self-documenting code.
+- Add comments for non-obvious logic.
+- Keep functions small and single-purpose.
+- Prioritize readability over cleverness.
+
+## AI assistance disclosure
+
+AI-assisted contributions are welcome. In your PR description, please note whether AI was used, which tools you used (e.g., Claude, GitHub Copilot, ChatGPT), and how extensively (e.g., "generated boilerplate", "helped debug", "wrote most of the code"). Being upfront keeps the review process smooth.
+
+## Community guidelines
+
+- Be respectful and inclusive — contributors of all skill levels are welcome.
+- Be patient — Handy is maintained by a small team and responses may take time.
+- Be constructive — focus on solutions and improvements.
+- Search first — check existing issues and discussions before opening new ones.
+
+Look for issues labeled `good first issue` or `help wanted` if you are new to the project. These are well-scoped and mentor support is available.
+
+## Getting help
+
+- **Discord**: [discord.com/invite/WVBeWsNXK4](https://discord.com/invite/WVBeWsNXK4)
+- **GitHub Discussions**: [github.com/cjpais/Handy/discussions](https://github.com/cjpais/Handy/discussions)
+- **Email**: [contact@handy.computer](mailto:contact@handy.computer)
+
+By contributing to Handy, you agree that your contributions will be licensed under the MIT License.

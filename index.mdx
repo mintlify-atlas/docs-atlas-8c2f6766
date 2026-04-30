@@ -1,133 +1,74 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Handy: Free offline speech-to-text for everyone"
+description: "Handy is a free, open source desktop app for offline speech-to-text. Press a shortcut, speak, and your words appear anywhere — no cloud, no fees."
 ---
 
-## Setting up
+Handy is a privacy-first speech-to-text application that runs entirely on your computer. Press a keyboard shortcut, speak, and Handy transcribes your words directly into any text field — no internet connection required, no audio ever sent to the cloud. It supports Whisper and Parakeet models with GPU acceleration and runs on macOS, Windows, and Linux.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Install Handy" icon="download" href="/installation">
+    Download and install Handy on macOS, Windows, or Linux in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Set up your first transcription shortcut and start dictating in under 5 minutes.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Choose a model" icon="microchip" href="/guides/models">
+    Compare Whisper and Parakeet models to find the best fit for your hardware.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Post-processing" icon="wand-magic-sparkles" href="/guides/post-processing">
+    Use AI to clean, punctuate, and polish your transcripts automatically.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Why Handy?
 
-Everything you need to create world-class documentation.
+Handy was built to make speech-to-text accessible to everyone — not just those willing to pay for a cloud subscription or send their voice data to third-party servers.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="100% offline" icon="lock">
+    All transcription happens locally. Your voice never leaves your device.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Free & open source" icon="code-branch">
+    MIT licensed. Fork it, extend it, contribute back.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Works everywhere" icon="globe">
+    Paste transcribed text into any application on any platform.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Extensible" icon="puzzle-piece">
+    Custom shortcuts, models, dictionaries, and post-processing prompts.
   </Card>
-</Columns>
+</CardGroup>
 
-## Make your content agent ready
+## How it works
 
-Make your docs work for humans and AI agents alike.
+<Steps>
+  <Step title="Press your shortcut">
+    Hold (push-to-talk) or press (toggle) your configured keyboard shortcut to start recording. A subtle overlay confirms Handy is listening.
+  </Step>
+  <Step title="Speak naturally">
+    Talk normally. Handy uses Voice Activity Detection (VAD) to automatically filter out silence, so only your speech is processed.
+  </Step>
+  <Step title="Release and transcribe">
+    Release the shortcut (or press it again in toggle mode). Handy runs your audio through a local Whisper or Parakeet model.
+  </Step>
+  <Step title="Text appears instantly">
+    The transcribed text is pasted directly into the active text field — ready to use with no copy-paste required.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
+## Explore the docs
 
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="Platform guides" icon="display" href="/platforms/macos">
+    Platform-specific setup tips for macOS, Windows, and Linux.
+  </Card>
+  <Card title="Keyboard shortcuts" icon="keyboard" href="/guides/shortcuts">
+    Configure global shortcuts including push-to-talk and post-process triggers.
+  </Card>
+  <Card title="Settings reference" icon="sliders" href="/configuration/settings-reference">
+    Full reference for every configurable option in Handy.
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/troubleshooting">
+    Solutions for common issues on all platforms.
+  </Card>
+</CardGroup>

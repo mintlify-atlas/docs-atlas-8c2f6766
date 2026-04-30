@@ -1,0 +1,154 @@
+---
+title: "Download and manage speech recognition models in Handy"
+description: "Compare Whisper and Parakeet models, download them in-app, install manually on restricted networks, and tune model unload behavior."
+---
+
+Handy supports several local speech recognition models with different trade-offs between accuracy, speed, size, and hardware requirements. You choose a model in **Settings → Models**, and Handy downloads it automatically. All inference runs on your machine — no audio is ever sent to the cloud.
+
+## Available models
+
+Handy ships with two model families. Whisper models are versatile and support the widest range of languages. Parakeet V3 is a CPU-optimized model that delivers fast transcription without requiring a GPU.
+
+| Model | App size | Accuracy | Speed | GPU | Languages |
+|---|---|---|---|---|---|
+| Whisper Small | 465 MB | Medium | Fast | Yes | 99+ |
+| Whisper Medium | 469 MB | Good | Medium | Yes | 99+ |
+| Whisper Turbo | 1,549 MB | Very good | Slower | Yes | 99+ |
+| Whisper Large | 1,031 MB | High | Slow | Yes | 99+ |
+| Parakeet V3 | 456 MB | Good | ~5× real-time | CPU only | 25 |
+
+<Note>
+Parakeet V3 is the recommended model for new users. It runs entirely on the CPU at roughly 5× real-time speed on mid-range hardware, and detects language automatically — no manual language selection required.
+</Note>
+
+### Whisper models
+
+Whisper models run on your GPU when one is available, which gives them a significant speed advantage on capable hardware. They support over 99 languages and let you select a specific language or use automatic detection. Whisper Small and Medium are quantized to reduce size without a large accuracy penalty. Whisper Turbo is based on the large-v3 architecture but does not support translation to English.
+
+GPU acceleration uses Metal on Apple Silicon, Vulkan on Windows and Linux AMD/NVIDIA, and Intel GPU support on compatible Intel hardware.
+
+### Parakeet V3
+
+Parakeet V3 (`parakeet-tdt-0.6b-v3`) is a CPU-only model based on NVIDIA's TDT architecture. It runs well on any modern x86 processor (Intel Skylake 6th generation or newer, or equivalent AMD). Because it uses automatic language detection, you cannot manually specify the transcription language. It supports 25 European languages: Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, and Ukrainian.
+
+## Downloading models
+
+<Steps>
+  <Step title="Open Settings → Models">
+    Click the settings icon or press the keyboard shortcut to open the Settings window, then navigate to the **Models** tab.
+  </Step>
+  <Step title="Find a model">
+    Scroll through the available models list. Use the language filter dropdown to narrow models by supported language.
+  </Step>
+  <Step title="Click Download">
+    Click the **Download** button on the model card. Handy downloads the model to your app data directory and shows progress. Downloads resume automatically if interrupted.
+  </Step>
+  <Step title="Select the model">
+    Once the download completes, click **Use** on the model card to activate it. Handy switches immediately without restarting.
+  </Step>
+</Steps>
+
+## Manual installation (restricted networks)
+
+If you are behind a proxy, firewall, or in a network environment where Handy cannot reach the download servers, you can install models manually. The model files are plain HTTP downloads accessible from any browser.
+
+<Steps>
+  <Step title="Find your app data directory">
+    Open Handy **Settings → About** and copy the "App Data Directory" path, or use the debug shortcut to open the debug menu.
+
+    The default locations are:
+
+    | Platform | Path |
+    |---|---|
+    | macOS | `~/Library/Application Support/com.pais.handy/` |
+    | Windows | `C:\Users\{username}\AppData\Roaming\com.pais.handy\` |
+    | Linux | `~/.config/com.pais.handy/` |
+  </Step>
+  <Step title="Create the models directory">
+    Inside your app data directory, create a `models` folder if it does not already exist.
+
+    <CodeGroup>
+    ```bash macOS / Linux
+    mkdir -p ~/Library/Application\ Support/com.pais.handy/models
+    # Linux users: replace the path with ~/.config/com.pais.handy/models
+    ```
+
+    ```powershell Windows
+    New-Item -ItemType Directory -Force -Path "$env:APPDATA\com.pais.handy\models"
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Download the model file">
+    Download one or more model files from the URLs below using your browser or any HTTP client.
+
+    **Whisper models (single `.bin` file):**
+
+    | Model | Download URL |
+    |---|---|
+    | Small | `https://blob.handy.computer/ggml-small.bin` |
+    | Medium | `https://blob.handy.computer/whisper-medium-q4_1.bin` |
+    | Turbo | `https://blob.handy.computer/ggml-large-v3-turbo.bin` |
+    | Large | `https://blob.handy.computer/ggml-large-v3-q5_0.bin` |
+
+    **Parakeet models (`.tar.gz` archive):**
+
+    | Model | Download URL |
+    |---|---|
+    | Parakeet V3 | `https://blob.handy.computer/parakeet-v3-int8.tar.gz` |
+  </Step>
+  <Step title="Place the files">
+    **For Whisper `.bin` files**, copy the file directly into the `models` directory. Do not rename it.
+
+    ```
+    {app_data_dir}/models/
+    ├── ggml-small.bin
+    └── whisper-medium-q4_1.bin
+    ```
+
+    **For Parakeet `.tar.gz` archives**, extract the archive and place the extracted directory inside `models`. The directory name must match exactly:
+
+    | Model | Expected directory name |
+    |---|---|
+    | Parakeet V3 | `parakeet-tdt-0.6b-v3-int8` |
+
+    ```
+    {app_data_dir}/models/
+    └── parakeet-tdt-0.6b-v3-int8/
+        ├── (model files)
+        └── (config files)
+    ```
+  </Step>
+  <Step title="Restart Handy and verify">
+    Quit and relaunch Handy. Open **Settings → Models** — your manually installed models should now appear as **Downloaded**. Select the model you want to use and test a transcription.
+  </Step>
+</Steps>
+
+<Warning>
+Do not rename Whisper `.bin` files. Handy identifies models by their exact filename. Renaming will prevent detection.
+</Warning>
+
+## Custom Whisper models
+
+Handy auto-discovers any Whisper GGML `.bin` file you place in the `models` directory that does not match a built-in model filename. This lets you use fine-tuned or community models from sources like Hugging Face.
+
+To install a custom model:
+
+1. Obtain a Whisper model in GGML `.bin` format.
+2. Place the `.bin` file in your `models` directory (see paths above).
+3. Restart Handy.
+4. The model appears in the **Custom Models** section of **Settings → Models**.
+
+The display name is derived from the filename: `my-custom-model.bin` becomes "My Custom Model". Custom models are not officially supported and may not match the accuracy or speed scores shown for built-in models.
+
+## Model unload timeout
+
+By default, Handy keeps the active model loaded in memory for 5 minutes after the last transcription to avoid reload latency. You can change this in **Settings → Models** under **Model Unload Timeout**.
+
+| Setting | Behavior |
+|---|---|
+| Never | Model stays loaded until you quit Handy |
+| Immediately | Model is unloaded right after each transcription |
+| 2 / 5 / 10 / 15 minutes | Model unloads after the specified idle period |
+| 1 hour | Model stays loaded for an extended session |
+
+Lower timeout values reduce memory usage at the cost of a short reload delay at the start of the next transcription.

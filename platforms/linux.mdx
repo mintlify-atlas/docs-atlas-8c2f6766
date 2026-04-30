@@ -1,0 +1,282 @@
+---
+title: "Handy on Linux: Wayland, X11, and startup troubleshooting"
+description: "Install Handy on Linux, configure text input tools for X11 and Wayland, set up global shortcuts, and fix common startup issues."
+---
+
+Handy runs on 64-bit Linux and has been tested on Ubuntu 22.04 and 24.04. Because Linux desktop environments vary widely — particularly between X11 and Wayland — a few extra steps are needed beyond a simple install. This page walks you through everything: packages, text input tools, global shortcuts, and how to recover from startup failures.
+
+## Installation
+
+Download the package format that matches your distribution from the [releases page](https://github.com/cjpais/Handy/releases):
+
+<Tabs>
+  <Tab title="Ubuntu / Debian (.deb)">
+    ```bash
+    sudo apt install ./Handy_*_amd64.deb
+    ```
+  </Tab>
+  <Tab title="Fedora / RHEL (.rpm)">
+    ```bash
+    sudo dnf install ./Handy_*.x86_64.rpm
+    ```
+  </Tab>
+  <Tab title="AppImage">
+    ```bash
+    chmod +x Handy_*.AppImage
+    ./Handy_*.AppImage
+    ```
+  </Tab>
+</Tabs>
+
+## Runtime dependency: gtk-layer-shell
+
+Handy links against `gtk-layer-shell` for its recording overlay. If this library is missing, the app will fail to start with:
+
+```
+error while loading shared libraries: libgtk-layer-shell.so.0
+```
+
+Install the runtime package for your distribution:
+
+| Distribution | Package | Command |
+|---|---|---|
+| Ubuntu / Debian | `libgtk-layer-shell0` | `sudo apt install libgtk-layer-shell0` |
+| Fedora / RHEL | `gtk-layer-shell` | `sudo dnf install gtk-layer-shell` |
+| Arch Linux | `gtk-layer-shell` | `sudo pacman -S gtk-layer-shell` |
+
+## Text input tools
+
+Handy needs an external tool to type transcribed text into other applications. The right tool depends on your display server.
+
+<Tabs>
+  <Tab title="X11">
+    Install `xdotool` for both direct typing and clipboard-based paste:
+
+    ```bash
+    sudo apt install xdotool   # Ubuntu/Debian
+    sudo dnf install xdotool   # Fedora/RHEL
+    sudo pacman -S xdotool     # Arch Linux
+    ```
+  </Tab>
+  <Tab title="Wayland">
+    Install `wtype` (preferred) for reliable text input on Wayland:
+
+    ```bash
+    sudo apt install wtype     # Ubuntu/Debian
+    sudo dnf install wtype     # Fedora/RHEL
+    sudo pacman -S wtype       # Arch Linux
+    ```
+
+    Alternatively, `dotool` works on both X11 and Wayland but requires an extra setup step:
+
+    ```bash
+    sudo apt install dotool
+    sudo usermod -aG input $USER
+    # Log out and back in for the group change to take effect
+    ```
+
+    <Warning>
+    Without `wtype` or `dotool`, Handy falls back to `enigo`, which has limited Wayland compatibility. Text input may fail or behave unexpectedly on some compositors.
+    </Warning>
+  </Tab>
+  <Tab title="Both (dotool)">
+    `dotool` works on both X11 and Wayland. It requires adding your user to the `input` group:
+
+    ```bash
+    sudo apt install dotool    # Ubuntu/Debian
+    sudo usermod -aG input $USER
+    # Log out and back in for the group change to take effect
+    ```
+  </Tab>
+</Tabs>
+
+The full tool reference:
+
+| Display server | Recommended tool | Install command |
+|---|---|---|
+| X11 | `xdotool` | `sudo apt install xdotool` |
+| Wayland | `wtype` | `sudo apt install wtype` |
+| Both | `dotool` | `sudo apt install dotool` (requires `input` group) |
+
+## Default paste method
+
+On Linux, the default paste method is **Direct** (not `Ctrl+V`). This avoids overwriting clipboard contents on systems where clipboard and selection buffers are separate. You can change this in **Settings → Paste Method**.
+
+## Default keyboard shortcuts
+
+| Action | Shortcut |
+|---|---|
+| Toggle transcription | `Ctrl+Space` |
+| Toggle transcription with post-processing | `Ctrl+Shift+Space` |
+| Cancel recording | `Escape` |
+
+## Overlay disabled by default
+
+The recording overlay is disabled by default on Linux (`Overlay Position: None`). On some compositors, the overlay window steals focus when it becomes visible, which prevents Handy from pasting text back into the application that triggered transcription.
+
+If you want to enable the overlay, go to **Settings → Overlay Position** and select **Top** or **Bottom**. Be aware that clipboard-based pasting may fail or end up in the wrong window on affected compositors.
+
+## Global shortcuts on Wayland
+
+On Wayland, applications cannot register system-wide keyboard shortcuts directly. You need to configure a custom shortcut in your desktop environment or window manager that runs a Handy CLI command.
+
+<Tabs>
+  <Tab title="GNOME">
+    <Steps>
+      <Step title="Open keyboard settings">
+        Go to **Settings → Keyboard → Keyboard Shortcuts → Custom Shortcuts**.
+      </Step>
+      <Step title="Add a new shortcut">
+        Click the **+** button.
+      </Step>
+      <Step title="Set the name and command">
+        Set **Name** to `Toggle Handy Transcription` and **Command** to `handy --toggle-transcription`.
+      </Step>
+      <Step title="Assign the key combination">
+        Click **Set Shortcut** and press your desired key combination (e.g., `Super+O`).
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="KDE Plasma">
+    <Steps>
+      <Step title="Open shortcut settings">
+        Go to **System Settings → Shortcuts → Custom Shortcuts**.
+      </Step>
+      <Step title="Create a new shortcut">
+        Click **Edit → New → Global Shortcut → Command/URL**.
+      </Step>
+      <Step title="Name the shortcut">
+        Name it `Toggle Handy Transcription`.
+      </Step>
+      <Step title="Set the trigger">
+        In the **Trigger** tab, set your desired key combination.
+      </Step>
+      <Step title="Set the command">
+        In the **Action** tab, set the command to `handy --toggle-transcription`.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Sway / i3">
+    Add to your config file (`~/.config/sway/config` or `~/.config/i3/config`):
+
+    ```ini
+    bindsym $mod+o exec handy --toggle-transcription
+    bindsym $mod+p exec handy --toggle-post-process
+    ```
+
+    Reload the config with `$mod+Shift+C` (i3) or `$mod+Shift+R` (Sway).
+  </Tab>
+  <Tab title="Hyprland">
+    Add to your config file (`~/.config/hypr/hyprland.conf`):
+
+    ```ini
+    bind = $mainMod, O, exec, handy --toggle-transcription
+    bind = $mainMod, P, exec, handy --toggle-post-process
+    ```
+
+    Reload with `hyprctl reload`.
+  </Tab>
+</Tabs>
+
+## Unix signals (alternative to CLI flags)
+
+If you use a standalone hotkey daemon (such as `sxhkd`, `keyd`, or `hyprland`'s bind), you can use Unix signals instead of CLI flags. Signals let the daemon keep full ownership of key bindings without spawning a new process:
+
+| Signal | Action |
+|---|---|
+| `SIGUSR2` | Toggle transcription |
+| `SIGUSR1` | Toggle transcription with post-processing |
+
+```bash
+pkill -USR2 -n handy   # Toggle transcription
+pkill -USR1 -n handy   # Toggle with post-processing
+```
+
+<Note>
+`pkill` here delivers the signal — it does not terminate Handy. The `-n` flag targets the most recently started process named `handy`.
+</Note>
+
+Example Sway config using signals:
+
+```ini
+bindsym $mod+o exec pkill -USR2 -n handy
+bindsym $mod+p exec pkill -USR1 -n handy
+```
+
+## GPU acceleration
+
+Handy uses **OpenBLAS** for CPU-optimized inference and **Vulkan** for GPU acceleration on Linux. Vulkan is supported on NVIDIA, AMD, and Intel GPUs with up-to-date drivers.
+
+## Debug mode
+
+Press `Ctrl+Shift+D` to open the debug panel. It shows the app data directory path, active settings, and diagnostic information.
+
+## App data directory
+
+Handy stores models, settings, and transcription history at:
+
+```
+~/.config/com.pais.handy/
+```
+
+## Environment variables
+
+Two environment variables can work around rendering and compositor issues:
+
+| Variable | Effect |
+|---|---|
+| `HANDY_NO_GTK_LAYER_SHELL=1` | Skips `gtk-layer-shell` initialization; the overlay falls back to a regular always-on-top window |
+| `WEBKIT_DISABLE_DMABUF_RENDERER=1` | Disables the WebKitGTK DMA-BUF renderer; helps on some GPU/driver combinations where the window fails to render |
+
+## Troubleshooting Linux startup crashes
+
+If Handy fails to start, crashes shortly after launch, or never shows its window, work through the steps below in order.
+
+<AccordionGroup>
+  <Accordion title="Step 1: Install or reinstall gtk-layer-shell">
+    A missing or corrupted `gtk-layer-shell` installation is the most common cause of startup failures. Reinstall the package for your distribution:
+
+    | Distribution | Command |
+    |---|---|
+    | Ubuntu / Debian | `sudo apt install --reinstall libgtk-layer-shell0` |
+    | Fedora / RHEL | `sudo dnf reinstall gtk-layer-shell` |
+    | Arch Linux | `sudo pacman -S gtk-layer-shell` |
+
+    After reinstalling, try launching Handy again.
+  </Accordion>
+  <Accordion title="Step 2: Disable the GTK layer shell overlay">
+    If reinstalling `gtk-layer-shell` does not help — particularly on KDE Plasma under Wayland — skip its initialization entirely:
+
+    ```bash
+    HANDY_NO_GTK_LAYER_SHELL=1 handy
+    ```
+
+    With this variable set, the recording overlay falls back to a regular always-on-top window instead of a layer-shell surface.
+
+    To make this permanent, add it to your shell profile or desktop autostart entry:
+
+    ```ini
+    # In a .desktop file
+    Exec=env HANDY_NO_GTK_LAYER_SHELL=1 handy
+    ```
+  </Accordion>
+  <Accordion title="Step 3: Disable the WebKit DMA-BUF renderer">
+    On some GPU and driver combinations, the WebKitGTK DMA-BUF renderer can cause the window to fail to render or crash on startup:
+
+    ```bash
+    WEBKIT_DISABLE_DMABUF_RENDERER=1 handy
+    ```
+
+    To make this permanent, export it from your shell profile (`~/.bashrc`, `~/.zshenv`) or prefix the `Exec=` line in your `.desktop` file:
+
+    ```ini
+    Exec=env WEBKIT_DISABLE_DMABUF_RENDERER=1 handy
+    ```
+  </Accordion>
+</AccordionGroup>
+
+If a workaround resolves your issue, please [open an issue](https://github.com/cjpais/Handy/issues) describing your distribution, desktop environment, and session type (X11 or Wayland). That information helps narrow down the underlying bug.
+
+<Warning>
+Whisper models crash on certain Linux system configurations. If you experience this, switch to the **Parakeet V3** model in **Settings → Models**. Parakeet runs on the CPU and is unaffected. If you can reproduce the crash and want to help, attach your debug logs when opening an issue.
+</Warning>

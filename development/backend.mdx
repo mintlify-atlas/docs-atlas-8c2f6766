@@ -1,0 +1,150 @@
+---
+title: "Handy Rust backend: modules, managers, and pipeline"
+description: "A module-by-module guide to the Rust backend in src-tauri/src/: managers, audio toolkit, command handlers, CLI, settings, and the transcription pipeline."
+---
+
+The Rust backend lives in `src-tauri/src/` and handles every performance-sensitive or system-level concern: audio capture, voice activity detection, model inference, keyboard shortcuts, overlay windows, and settings persistence. It exposes a typed API to the React frontend through Tauri commands and pushes updates back through Tauri events.
+
+## Module map
+
+| Path | Purpose |
+|---|---|
+| `lib.rs` | Main entry point — Tauri builder, plugin registration, manager initialization, shortcut setup |
+| `main.rs` | Process entry point — CLI parsing, single-instance check |
+| `managers/` | Core business logic, one manager per subsystem |
+| `audio_toolkit/` | Low-level audio primitives used by the Audio manager |
+| `commands/` | Tauri command handlers — thin wrappers that delegate to managers |
+| `cli.rs` | CLI argument struct (clap derive) |
+| `shortcut/` | Global keyboard shortcut registration and dispatch |
+| `settings.rs` | Settings loading and saving via `tauri-plugin-store` |
+| `overlay.rs` | Recording overlay window creation (platform-specific) |
+| `signal_handle.rs` | `send_transcription_input()` shared by CLI flags and Unix signals |
+| `transcription_coordinator.rs` | Coordinates start/stop/cancel across the transcription pipeline |
+| `tray.rs` | System tray icon and menu |
+| `tray_i18n.rs` | Internationalized tray menu labels |
+| `actions.rs` | High-level actions invoked by shortcuts, CLI flags, and signals |
+| `clipboard.rs` | Clipboard write and paste-to-active-window logic |
+| `input.rs` | Simulated keyboard input for paste |
+| `audio_feedback.rs` | Feedback tone playback via `rodio` |
+| `portable.rs` | Portable mode detection and path helpers |
+| `utils.rs` | Platform detection helpers |
+
+## Managers
+
+Managers encapsulate the three main subsystems. They are initialized once in `lib.rs` and stored as Tauri-managed state so that any command handler can retrieve them without holding a direct reference.
+
+### `managers/audio.rs`
+
+Owns the microphone recording session. Responsible for:
+
+- Enumerating and selecting audio input devices via `cpal`
+- Opening an input stream at the device's native sample rate
+- Resampling audio to 16 kHz (required by Whisper) using `rubato`
+- Streaming audio chunks to the VAD stage
+
+### `managers/model.rs`
+
+Manages Whisper and Parakeet model files. Responsible for:
+
+- Discovering downloaded model files from the app-data `models/` directory
+- Downloading model files over HTTPS with progress events to the frontend
+- Loading a model into memory (with a configurable unload timeout)
+- Exposing the loaded model context to the Transcription manager
+
+### `managers/transcription.rs`
+
+Runs the inference pipeline. Responsible for:
+
+- Receiving VAD-filtered audio from the Audio manager
+- Calling the active model (Whisper via `whisper-rs`, Parakeet via `transcribe-rs`)
+- Emitting transcription-progress events to the frontend
+- Sending the final text to `clipboard.rs` for output
+
+### `managers/history.rs`
+
+Stores past transcriptions. Responsible for:
+
+- Writing each completed transcription to a local SQLite database via `rusqlite` (stored at `history.db` in the app data directory)
+- Serving paginated history records to the frontend on request, with cursor-based pagination
+- Emitting real-time `HistoryUpdatePayload` events (added, updated, deleted, toggled) to keep the frontend in sync
+
+## Audio toolkit (`audio_toolkit/`)
+
+The audio toolkit provides the low-level primitives that the Audio manager builds on.
+
+| Path | Purpose |
+|---|---|
+| `audio_toolkit/audio/` | Device enumeration, stream management, resampling utilities |
+| `audio_toolkit/vad/` | Silero VAD v4 ONNX inference — classifies each 30 ms frame as speech or silence |
+| `audio_toolkit/constants.rs` | Shared constants (target sample rate, frame size, VAD thresholds) |
+| `audio_toolkit/text.rs` | Text post-processing utilities (punctuation, capitalization) |
+| `audio_toolkit/utils.rs` | Audio buffer helpers |
+
+## Command handlers (`commands/`)
+
+Each file in `commands/` contains the `#[tauri::command]` functions registered with Tauri. They are intentionally thin — they validate inputs, acquire the relevant manager from Tauri state, and delegate. No business logic lives here.
+
+| File | Commands exposed |
+|---|---|
+| `commands/audio.rs` | Device listing, input device selection |
+| `commands/history.rs` | Fetch, delete, and clear transcription history |
+| `commands/models.rs` | List models, trigger download, select active model, set unload timeout |
+| `commands/transcription.rs` | Start, stop, and cancel transcription; update transcription settings |
+
+## CLI (`cli.rs`)
+
+CLI arguments are defined as a `clap` derive struct in `cli.rs` and parsed in `main.rs` before Tauri starts. `lib.rs` reads the parsed args from Tauri state and applies them at the right point in the startup sequence. See [CLI flags and remote control](/development/cli-reference) for usage details.
+
+## `signal_handle.rs`
+
+Defines `send_transcription_input()`, a shared function invoked by both Unix signal handlers (SIGUSR1, SIGUSR2) and CLI remote-control flags. This keeps the trigger logic consistent regardless of how transcription is started externally.
+
+```rust
+pub fn send_transcription_input(app: &AppHandle, binding_id: &str, source: &str) {
+    if let Some(c) = app.try_state::<TranscriptionCoordinator>() {
+        c.send_input(binding_id, source, true, false);
+    }
+}
+```
+
+## `overlay.rs`
+
+Creates a second, always-on-top, transparent window that shows a recording indicator while audio is being captured. On Linux the overlay uses `gtk-layer-shell` to render above the compositor layer. Set `HANDY_NO_GTK_LAYER_SHELL=1` to disable this if the overlay causes problems on your compositor.
+
+## `settings.rs`
+
+Wraps `tauri-plugin-store` to provide typed read/write helpers for every setting key. The store serializes to a JSON file in the platform app-data directory. Changes are broadcast as events to keep all open windows in sync.
+
+## The transcription pipeline
+
+The full data path from microphone to clipboard:
+
+```
+Microphone (cpal)
+  → Resampler (rubato, 16 kHz)
+  → VAD (Silero VAD v4, 30 ms frames)
+  → Speech segments assembled
+  → Model inference (whisper-rs / transcribe-rs)
+  → Text post-processing (audio_toolkit/text.rs)
+  → Clipboard write + paste (clipboard.rs / input.rs)
+  → Audio feedback tone (rodio)
+```
+
+<Note>
+  VAD is always active. It continuously classifies incoming audio so that silence is discarded before reaching the (expensive) model inference step. This keeps latency low and avoids spurious empty transcriptions.
+</Note>
+
+## Error handling
+
+Production code avoids `unwrap()` and `expect()`. Errors are either propagated as `Result` through the call chain or logged with `warn!`/`error!` macros when they are non-fatal (for example, an optional state component not being present at startup).
+
+## Code style
+
+Before committing backend changes:
+
+```bash
+bun run format:backend   # runs cargo fmt
+cd src-tauri && cargo clippy --all-targets -- -D warnings
+```
+
+Use descriptive function and variable names. Add doc comments (`///`) to public functions and structs. Keep functions small and single-purpose.

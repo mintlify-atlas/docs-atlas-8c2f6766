@@ -1,0 +1,162 @@
+---
+title: "Handy CLI flags, signals, and remote control reference"
+description: "All CLI flags for scripting, autostart, and remote control of a running Handy instance — including Unix signals and window-manager config examples."
+---
+
+Handy accepts command-line flags on all platforms. You can use them to control a running instance from scripts or keyboard shortcuts, to configure how the app starts (for autostart entries), or to enable verbose logging for debugging. Flags are runtime-only: they are not saved to settings and do not change your persisted configuration.
+
+## All flags
+
+| Flag | Type | Description |
+|---|---|---|
+| `--toggle-transcription` | Remote control | Toggle recording on/off on the running instance |
+| `--toggle-post-process` | Remote control | Toggle recording with post-processing on/off on the running instance |
+| `--cancel` | Remote control | Cancel the current operation on the running instance |
+| `--start-hidden` | Startup | Launch without showing the main window (tray icon is still visible) |
+| `--no-tray` | Startup | Launch without a system tray icon (closing the window quits the app) |
+| `--debug` | Startup | Enable verbose (Trace) logging |
+| `--help` | Info | Print all available flags and exit |
+
+## How remote control works
+
+Handy enforces single-instance behavior using `tauri_plugin_single_instance`. When you launch a second copy of Handy while one is already running, the second process detects the running instance, forwards its command-line arguments to it, and exits immediately. The running instance receives the arguments and acts on them.
+
+This means `--toggle-transcription`, `--toggle-post-process`, and `--cancel` are not processed by the process you launch — they are processed by the already-running Handy. The `send_transcription_input()` function in `signal_handle.rs` handles the dispatch logic and is shared by remote-control CLI flags, Unix signals, and global keyboard shortcuts.
+
+<Note>
+  Remote control flags have no effect if Handy is not already running. They require a running instance to forward the command to.
+</Note>
+
+## Invoking Handy from the command line
+
+<Tabs>
+  <Tab title="macOS">
+    The Handy binary is inside the app bundle:
+
+    ```bash
+    /Applications/Handy.app/Contents/MacOS/Handy --toggle-transcription
+    ```
+
+    You can create a shell alias to shorten repeated use:
+
+    ```bash
+    alias handy="/Applications/Handy.app/Contents/MacOS/Handy"
+    handy --toggle-transcription
+    handy --cancel
+    ```
+  </Tab>
+  <Tab title="Windows">
+    Handy is installed to the user's local app data directory by default:
+
+    ```powershell
+    & "$env:LOCALAPPDATA\Handy\Handy.exe" --toggle-transcription
+    ```
+
+    Or, if you used the per-machine installer:
+
+    ```powershell
+    & "C:\Program Files\Handy\Handy.exe" --toggle-transcription
+    ```
+
+    You can assign these commands to keyboard shortcuts in PowerToys, AutoHotkey, or any hotkey manager.
+  </Tab>
+  <Tab title="Linux">
+    If you installed Handy from the deb bundle, the binary is at `/usr/bin/handy`:
+
+    ```bash
+    handy --toggle-transcription
+    handy --cancel
+    ```
+
+    Assign these to keybindings in your window manager configuration (see examples below).
+
+    **Unix signals (alternative to CLI flags):**
+
+    On Linux and macOS, Handy also responds to POSIX signals, which can be faster than launching a second process:
+
+    | Signal | Action |
+    |---|---|
+    | `SIGUSR2` | Toggle transcription (same as `--toggle-transcription`) |
+    | `SIGUSR1` | Toggle transcription with post-processing (same as `--toggle-post-process`) |
+
+    Send a signal to the running Handy process:
+
+    ```bash
+    pkill -USR2 -n handy   # toggle transcription
+    pkill -USR1 -n handy   # toggle with post-processing
+    ```
+  </Tab>
+</Tabs>
+
+## Autostart configuration
+
+Combine `--start-hidden` and `--no-tray` to run Handy as a background service that starts at login without appearing on the taskbar or in the system tray:
+
+```bash
+handy --start-hidden --no-tray
+```
+
+This is useful when you trigger Handy exclusively through keyboard shortcuts or window-manager bindings and do not need the tray icon.
+
+<Warning>
+  If you start Handy with `--no-tray`, the only way to quit the app is to kill the process. Make sure you have a keybinding for that, or omit `--no-tray` if you want the tray icon as a fallback.
+</Warning>
+
+## Window manager configuration
+
+### Sway / i3
+
+Using CLI flags:
+
+```ini
+# ~/.config/sway/config  (or ~/.config/i3/config)
+
+# Start Handy on login, hidden
+exec --no-startup-id handy --start-hidden
+
+# Toggle transcription
+bindsym $mod+space exec handy --toggle-transcription
+
+# Toggle with post-processing
+bindsym $mod+shift+space exec handy --toggle-post-process
+```
+
+Using Unix signals (slightly lower latency, no subprocess spawn):
+
+```ini
+exec --no-startup-id handy --start-hidden
+
+bindsym $mod+space exec pkill -USR2 -n handy
+bindsym $mod+shift+space exec pkill -USR1 -n handy
+```
+
+### Hyprland
+
+```ini
+# ~/.config/hypr/hyprland.conf
+
+exec-once = handy --start-hidden
+
+bind = $mainMod, SPACE, exec, handy --toggle-transcription
+bind = $mainMod SHIFT, SPACE, exec, handy --toggle-post-process
+bind = $mainMod, ESCAPE, exec, handy --cancel
+```
+
+Or with signals:
+
+```ini
+exec-once = handy --start-hidden
+
+bind = $mainMod, SPACE, exec, pkill -USR2 -n handy
+bind = $mainMod SHIFT, SPACE, exec, pkill -USR1 -n handy
+```
+
+## Debug mode
+
+Start Handy with verbose logging to trace audio, VAD, and transcription events:
+
+```bash
+handy --debug
+```
+
+Alternatively, open the debug panel inside a running instance with **Cmd+Shift+D** (macOS) or **Ctrl+Shift+D** (Windows / Linux).

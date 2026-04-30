@@ -1,0 +1,141 @@
+---
+title: "Complete Handy settings reference and default values"
+description: "Complete reference for every configurable option in Handy, organized by category with default values and accepted values for each setting."
+---
+
+Handy stores all its settings in a single JSON file (`settings_store.json`) inside your app data directory. Every setting listed here can be changed from the **Settings** window; this page documents each option, its default value, and what it controls. Settings take effect immediately unless otherwise noted.
+
+## Shortcuts
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `bindings` | map | See below | Map of shortcut IDs to their current key bindings |
+| `push_to_talk` | boolean | `true` | Hold the shortcut to record; release to transcribe. When `false`, the shortcut toggles recording on and off |
+
+**Default bindings**
+
+| ID | Name | macOS | Windows / Linux |
+|----|------|-------|-----------------|
+| `transcribe` | Transcribe | `Option+Space` | `Ctrl+Space` |
+| `transcribe_with_post_process` | Transcribe with post-processing | `Option+Shift+Space` | `Ctrl+Shift+Space` |
+| `cancel` | Cancel | `Escape` | `Escape` |
+
+---
+
+## Audio
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `selected_microphone` | string or null | `null` (system default) | Name of the microphone device to use for recording |
+| `clamshell_microphone` | string or null | `null` | Microphone to use when a MacBook's lid is closed (clamshell mode); falls back to `selected_microphone` when the lid is open |
+| `selected_output_device` | string or null | `null` (system default) | Audio output device used to play feedback sounds |
+| `always_on_microphone` | boolean | `false` | Keep the microphone open between recordings instead of re-opening it each time. Reduces latency but holds the device exclusively |
+| `audio_feedback` | boolean | `false` | Play a sound when recording starts and stops |
+| `audio_feedback_volume` | float | `1.0` | Volume for feedback sounds, from `0.0` (silent) to `1.0` (full volume) |
+| `sound_theme` | enum | `marimba` | Sound set to use for feedback: `marimba`, `pop`, or `custom` |
+| `mute_while_recording` | boolean | `false` | Mute the selected output device while a recording is in progress |
+| `extra_recording_buffer_ms` | integer (ms) | `0` | Extra milliseconds of audio captured after you release the shortcut, to avoid clipping the end of speech |
+
+---
+
+## Transcription
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `selected_model` | string | `""` (none) | ID of the Whisper or Parakeet model to use for transcription |
+| `selected_language` | string | `"auto"` | BCP 47 language tag for transcription input, or `"auto"` to detect automatically |
+| `translate_to_english` | boolean | `false` | Translate the transcription to English regardless of the spoken language. Only applies to Whisper models |
+| `custom_words` | string list | `[]` | Words or phrases to bias the model toward; useful for names, acronyms, and domain-specific terms |
+| `custom_filler_words` | string list or null | `null` | Words to remove from transcriptions, such as `"um"` or `"uh"`. When `null`, the default filler word list is used |
+| `word_correction_threshold` | float | `0.18` | Minimum edit-distance ratio for automatic word corrections. Lower values are more aggressive |
+
+---
+
+## Display
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `overlay_position` | enum | `bottom` (non-Linux), `none` (Linux) | Where to show the recording overlay: `top`, `bottom`, or `none` to hide it |
+| `show_tray_icon` | boolean | `true` | Show the Handy icon in the system tray / menu bar |
+| `start_hidden` | boolean | `false` | Launch Handy without opening the settings window |
+
+---
+
+## Model management
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `model_unload_timeout` | enum | `min5` | How long to keep the model loaded in memory after use: `never`, `immediately`, `min2`, `min5`, `min10`, `min15`, `hour1` |
+| `whisper_accelerator` | enum | `auto` | Hardware backend for Whisper inference: `auto`, `cpu`, or `gpu` |
+| `ort_accelerator` | enum | `auto` | Hardware backend for ONNX Runtime (Parakeet) inference: `auto`, `cpu`, `cuda`, `directml`, or `rocm` |
+| `whisper_gpu_device` | integer | `-1` | GPU device index for Whisper. `-1` selects the device automatically |
+
+---
+
+## Output
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `paste_method` | enum | `ctrl_v` (macOS/Windows), `direct` (Linux) | How Handy outputs transcribed text. See [Paste methods](/configuration/paste-methods) |
+| `clipboard_handling` | enum | `dont_modify` | What to do with the clipboard after transcription: `dont_modify` or `copy_to_clipboard` |
+| `auto_submit` | boolean | `false` | Automatically press a key after pasting, to submit forms or send messages |
+| `auto_submit_key` | enum | `enter` | Key to press when `auto_submit` is enabled: `enter`, `ctrl_enter`, or `cmd_enter` |
+| `append_trailing_space` | boolean | `false` | Add a space character after the transcribed text |
+| `paste_delay_ms` | integer (ms) | `60` | Delay between writing to the clipboard and triggering the paste shortcut |
+| `typing_tool` | enum | `auto` | (Linux only) Tool used for direct key injection: `auto`, `wtype`, `kwtype`, `dotool`, `ydotool`, or `xdotool` |
+| `external_script_path` | string or null | `null` | Absolute path to a script invoked when `paste_method` is `external_script` (Linux only) |
+
+---
+
+## Post-processing
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `post_process_enabled` | boolean | `false` | Enable AI post-processing of transcriptions |
+| `post_process_provider_id` | string | `"openai"` | ID of the active post-processing provider |
+| `post_process_providers` | list | See below | List of configured LLM providers |
+| `post_process_models` | map | `{}` | Selected model ID per provider, keyed by provider ID |
+| `post_process_prompts` | list | Default prompt | List of saved prompt templates |
+| `post_process_selected_prompt_id` | string or null | `null` | ID of the prompt to apply during post-processing |
+
+**Built-in providers**
+
+| Provider ID | Label |
+|-------------|-------|
+| `openai` | OpenAI |
+| `zai` | Z.AI |
+| `openrouter` | OpenRouter |
+| `anthropic` | Anthropic |
+| `groq` | Groq |
+| `cerebras` | Cerebras |
+| `apple_intelligence` | Apple Intelligence (macOS Apple Silicon only) |
+| `bedrock_mantle` | AWS Bedrock (Mantle) |
+| `custom` | Custom (configurable base URL, defaults to `http://localhost:11434/v1`) |
+
+---
+
+## History
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `history_limit` | integer | `5` | Number of transcription history entries to keep |
+| `recording_retention_period` | enum | `preserve_limit` | How long to keep recordings on disk: `never`, `preserve_limit`, `days3`, `weeks2`, or `months3` |
+
+---
+
+## App
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `autostart_enabled` | boolean | `false` | Launch Handy automatically when you log in |
+| `update_checks_enabled` | boolean | `true` | Check for new releases on startup |
+| `app_language` | string | System locale | BCP 47 language tag for the Handy UI language |
+| `keyboard_implementation` | enum | `handy_keys` (macOS/Windows), `tauri` (Linux) | Global shortcut backend: `tauri` or `handy_keys` |
+| `lazy_stream_close` | boolean | `false` | Delay closing the audio stream after recording stops (experimental) |
+| `experimental_enabled` | boolean | `false` | Show experimental features in the settings UI |
+| `log_level` | enum | `debug` | Logging verbosity: `trace`, `debug`, `info`, `warn`, or `error` |
+| `debug_mode` | boolean | `false` | Enable advanced debug features and verbose logging |
+
+<Note>
+  `debug_mode` and `experimental_enabled` expose options that may change behaviour in unexpected ways. They are intended for troubleshooting and testing, not everyday use.
+</Note>

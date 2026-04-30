@@ -1,0 +1,166 @@
+---
+title: "Contribute a new or updated language translation to Handy"
+description: "Help make Handy accessible to more people by adding a new language or improving an existing translation in the open source repository."
+---
+
+Handy uses [i18next](https://www.i18next.com/) for internationalization, and all translations live in the repository alongside the source code. If you speak a language that Handy does not yet support — or if you have spotted a mistranslation in an existing locale — your contribution is welcome and straightforward to make.
+
+## Currently supported languages
+
+| Language | Code | Status |
+| -------- | ---- | ------ |
+| English | `en` | Complete (source) |
+| Chinese | `zh` | Complete |
+| French | `fr` | Complete |
+| German | `de` | Complete |
+| Japanese | `ja` | Complete |
+| Spanish | `es` | Complete |
+| Vietnamese | `vi` | Complete |
+
+**Languages we would love help with:** Korean (`ko`), Portuguese (`pt`), and any other language with Handy users.
+
+## File structure
+
+Translation files are JSON files located under `src/i18n/locales/`:
+
+```
+src/i18n/
+├── index.ts                        # i18n setup
+├── languages.ts                    # Language metadata registry
+└── locales/
+    ├── en/
+    │   └── translation.json        # English source (copy this)
+    ├── fr/
+    │   └── translation.json        # French
+    ├── vi/
+    │   └── translation.json        # Vietnamese
+    └── [your-language]/
+        └── translation.json        # Your contribution
+```
+
+## Adding a new language
+
+<Steps>
+  <Step title="Fork the repository">
+    Fork [cjpais/Handy](https://github.com/cjpais/Handy) on GitHub and clone your fork locally.
+  </Step>
+
+  <Step title="Create the language folder">
+    Create a new directory using the [ISO 639-1 language code](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) for your language:
+
+    ```bash
+    mkdir src/i18n/locales/[language-code]
+    ```
+
+    Common examples:
+
+    | Language | Code |
+    | -------- | ---- |
+    | Korean | `ko` |
+    | Portuguese | `pt` |
+    | Russian | `ru` |
+    | Arabic | `ar` |
+    | Italian | `it` |
+  </Step>
+
+  <Step title="Copy the English source file">
+    ```bash
+    cp src/i18n/locales/en/translation.json src/i18n/locales/[language-code]/translation.json
+    ```
+  </Step>
+
+  <Step title="Translate the values">
+    Open your new `translation.json` and translate only the **values** on the right side of each key-value pair. Do not change the keys.
+
+    ```json
+    {
+      "sidebar": {
+        "general": "General",    // ← translate this value
+        "advanced": "Advanced"   // ← translate this value
+      }
+    }
+    ```
+
+    See the [translation guidelines](#translation-guidelines) below before you start.
+  </Step>
+
+  <Step title="Register your language in languages.ts">
+    Edit `src/i18n/languages.ts` and add your language to the `LANGUAGE_METADATA` record:
+
+    ```typescript
+    export const LANGUAGE_METADATA: Record<
+      string,
+      { name: string; nativeName: string }
+    > = {
+      en: { name: "English", nativeName: "English" },
+      es: { name: "Spanish", nativeName: "Español" },
+      fr: { name: "French", nativeName: "Français" },
+      vi: { name: "Vietnamese", nativeName: "Tiếng Việt" },
+      de: { name: "German", nativeName: "Deutsch" },
+      ko: { name: "Korean", nativeName: "한국어" }, // ← your entry
+    };
+    ```
+
+    Use the language's own script for `nativeName`.
+  </Step>
+
+  <Step title="Test your translation">
+    Run the app in development mode:
+
+    ```bash
+    bun run tauri dev
+    ```
+
+    Go to **Settings → General → App Language** and select your language. Verify that all text displays correctly, including any strings with variables.
+  </Step>
+
+  <Step title="Submit a pull request">
+    Commit your changes, push to your fork, and open a pull request against `cjpais/Handy`. Include the language name in the PR title (e.g., "Add Korean translation") and any notes about translation choices or strings you were uncertain about.
+  </Step>
+</Steps>
+
+## Improving an existing translation
+
+Found a typo or a better way to phrase something?
+
+1. Edit the relevant `src/i18n/locales/[language-code]/translation.json` file.
+2. Submit a pull request with a brief description of what you changed and why.
+
+## Translation guidelines
+
+### Do
+
+- Use natural, native-sounding language — not word-for-word literal translations.
+- Keep translations concise; UI space is limited.
+- Match the friendly, clear tone of the English source text.
+- Preserve technical terms when appropriate (e.g., "API", "GPU", "VAD").
+
+### Do not
+
+- Translate brand names: **Handy**, **Whisper.cpp**, **OpenAI**.
+- Change or remove `{{variables}}` — see below.
+- Modify JSON keys.
+- Add extra spaces or alter the JSON formatting.
+
+### Handling `{{variables}}`
+
+Some strings contain placeholders like `{{error}}` or `{{model}}`. These are replaced at runtime with actual values. Keep them exactly as written — including the double curly braces and the variable name inside.
+
+```json
+// English
+"downloadModel": "Failed to download model: {{error}}"
+
+// French — correct
+"downloadModel": "Échec du téléchargement du modèle : {{error}}"
+
+// French — incorrect (do not translate the variable name)
+"downloadModel": "Échec du téléchargement du modèle : {{erreur}}"
+```
+
+### Plural forms
+
+Some languages have complex plural rules. For now, use a general form that works across all cases. Proper plural support may be added in a future release.
+
+## Getting help
+
+If you have questions about a specific string or are unsure how to translate something, open an issue on GitHub or comment on an existing translation pull request. Community reviewers who speak the language are often available to help.

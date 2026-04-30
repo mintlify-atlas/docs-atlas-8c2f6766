@@ -1,126 +1,97 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "Handy",
+  "theme": "almond",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#f9a2ca",
+    "light": "#946474",
+    "dark": "#3e2636"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/89c67a72-42f7-4e44-b05b-7de359edb266.png",
+  "logo": {
+    "light": "https://media.brand.dev/14973e9b-d7ce-448f-819a-d8ac67d29f71.svg",
+    "dark": "https://media.brand.dev/14973e9b-d7ce-448f-819a-d8ac67d29f71.svg"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/cjpais/Handy"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/cjpais/Handy"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Using Handy",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "guides/models",
+              "guides/shortcuts",
+              "guides/post-processing",
+              "guides/transcription-history"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Configuration",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/components",
-              "essentials/reusable-snippets"
+              "configuration/settings-reference",
+              "configuration/audio",
+              "configuration/keyboard-shortcuts",
+              "configuration/paste-methods"
             ]
           },
           {
-            "group": "Agent ready",
+            "group": "Platform Guides",
             "pages": [
-              "agent-ready/prompt",
-              "agent-ready/visibility",
-              "agent-ready/contextual",
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "platforms/macos",
+              "platforms/windows",
+              "platforms/linux"
+            ]
+          },
+          {
+            "group": "Troubleshooting & Contributing",
+            "pages": [
+              "troubleshooting",
+              "contributing",
+              "contributing-translations"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Development",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Architecture",
             "pages": [
-              "api-reference/introduction"
+              "development/overview",
+              "development/backend",
+              "development/frontend"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Building",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "development/building",
+              "development/cli-reference"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

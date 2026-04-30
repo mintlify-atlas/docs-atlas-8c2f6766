@@ -1,0 +1,69 @@
+---
+title: "Handy: free, open source, and offline speech-to-text"
+description: "Handy is a free, open source desktop app that transcribes your speech locally — no cloud, no subscription, no audio ever leaving your device."
+---
+
+Handy turns your voice into text without sending a single byte to the cloud. Press a keyboard shortcut, speak, and your words appear in whatever text field is active — an email, a terminal, a code editor, anything. All processing happens on your own machine using state-of-the-art local models, so your voice data stays yours.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="100% offline" icon="wifi-slash">
+    Transcription runs entirely on your device. No internet connection is required and no audio is ever sent to external servers.
+  </Card>
+  <Card title="Free & open source" icon="code-branch">
+    Handy is MIT licensed. You can use it at no cost, inspect every line of code, and fork it to build something new.
+  </Card>
+  <Card title="Cross-platform" icon="display">
+    Runs on macOS (Intel and Apple Silicon), Windows (x64), and Linux (x64), with a consistent experience on all three.
+  </Card>
+  <Card title="Multiple models" icon="microchip">
+    Choose between Whisper (Small, Medium, Turbo, Large) with GPU acceleration or Parakeet V3 for fast CPU-only transcription.
+  </Card>
+  <Card title="Voice activity detection" icon="waveform">
+    Silero VAD filters out silence before transcription, so pauses and background noise don't waste processing time.
+  </Card>
+  <Card title="Paste anywhere" icon="clipboard">
+    Transcribed text is pasted directly into the active window — no copy-paste step required.
+  </Card>
+</CardGroup>
+
+## Why Handy exists
+
+Speech-to-text tools are either expensive, cloud-dependent, or both. Handy was built to change that. The four principles behind the project:
+
+- **Free** — accessibility tooling belongs in everyone's hands, not behind a paywall.
+- **Open source** — the codebase is yours to read, modify, and extend.
+- **Private** — your voice stays on your computer.
+- **Simple** — one tool, one job: transcribe what you say and put it in a text box.
+
+Handy isn't trying to be the best speech-to-text app — it's trying to be the most forkable one.
+
+## Technology stack
+
+Handy is built as a [Tauri](https://tauri.app) application, combining a Rust backend with a React and TypeScript frontend.
+
+| Layer | Technology |
+|---|---|
+| Desktop framework | Tauri 2.x |
+| Backend language | Rust |
+| Frontend | React + TypeScript + Tailwind CSS |
+| Speech recognition | Whisper (via `whisper-rs`) |
+| Speech recognition (CPU) | Parakeet V3 (via `transcribe-rs`) |
+| Voice activity detection | Silero VAD (via `vad-rs`) |
+| Audio I/O | `cpal` (cross-platform) |
+| Global shortcuts | `rdev` |
+
+## How transcription works
+
+When you trigger Handy, your microphone audio passes through a local pipeline:
+
+1. **Voice activity detection** — Silero VAD strips silence in real time, keeping only the segments where you are speaking.
+2. **Model inference** — the audio is fed to your chosen Whisper or Parakeet model, running entirely on your CPU or GPU.
+3. **Text output** — the resulting text is written to the system clipboard and pasted into the active application.
+
+The entire round-trip happens locally, with no network calls at any step.
+
+<Note>
+  Because Handy is designed to be forkable, the codebase is intentionally kept simple and well-patterned. If you want to add a new model backend, change how text is output, or build a wrapper integration, the architecture is meant to support that. See the [Development](/development/overview) section for a full architecture walkthrough.
+</Note>

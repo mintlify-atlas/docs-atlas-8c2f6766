@@ -1,0 +1,68 @@
+---
+title: "View, search, and manage Handy transcription history"
+description: "View, copy, star, and delete past transcriptions — and control how many entries Handy keeps and how long audio recordings are retained."
+---
+
+Handy keeps a local record of your past transcriptions so you can review, copy, or re-transcribe them at any time. The history is stored entirely on your device — nothing is uploaded or shared. You can access it from **Settings → History**, where each entry shows the transcript text, the timestamp, and an audio player for the original recording if it was retained.
+
+## What history stores
+
+Each history entry contains:
+
+- The transcribed text
+- A timestamp
+- The audio recording file (if your retention settings keep it)
+- A saved/starred flag you can toggle
+
+The history panel loads entries in pages of 30 and uses infinite scroll. Real-time updates appear automatically as new transcriptions complete, so the list stays current without requiring a manual refresh.
+
+## History limit
+
+The **History Limit** setting controls the maximum number of entries Handy keeps. The default is **5**. When the limit is reached, the oldest unsaved entries are removed to make room for new ones. Saved (starred) entries are not counted against the limit and are never automatically deleted.
+
+To change the limit, go to **Settings → History** and adjust the **History Limit** value. Set it higher if you want a longer rolling history, or lower to minimize local storage use.
+
+<Note>
+Entries you have starred (saved) are excluded from the automatic rotation. Star entries you want to keep indefinitely regardless of the history limit.
+</Note>
+
+## Recording retention
+
+Audio recordings take more disk space than text entries. Handy lets you control how long the raw `.wav` files are kept independently of the transcript entries themselves.
+
+| Setting | Behavior |
+|---|---|
+| Never | Audio files are deleted immediately after transcription |
+| Preserve limit | Audio is kept for the same entries the history limit retains |
+| 3 days | Audio files older than 3 days are deleted automatically |
+| 2 weeks | Audio files older than 2 weeks are deleted automatically |
+| 3 months | Audio files older than 3 months are deleted automatically |
+
+The default is **Preserve limit**, which ties audio retention to your history limit setting. If you set **Never**, the audio player in the history panel will not have a recording to play, but the transcript text is still saved.
+
+To change this, go to **Settings → History** and select a value under **Recording Retention**.
+
+## Accessing history
+
+Open **Settings → History** to see the full history list. From each entry you can:
+
+- **Copy** the transcript text to your clipboard
+- **Star** the entry to save it permanently
+- **Re-transcribe** the recording with the current model (the retry button re-runs the audio through Whisper or Parakeet)
+- **Delete** the entry and its associated audio file
+
+You can also click **Open Recordings Folder** to open the recordings directory in your system file manager and manage audio files directly.
+
+## Privacy considerations
+
+All history data is stored locally in Handy's app data directory:
+
+| Platform | Location |
+|---|---|
+| macOS | `~/Library/Application Support/com.pais.handy/` |
+| Windows | `C:\Users\{username}\AppData\Roaming\com.pais.handy\` |
+| Linux | `~/.config/com.pais.handy/` |
+
+No transcript text or audio is sent to any external server unless you explicitly enable post-processing with a cloud LLM provider. In that case, only the transcript text (not the audio) is sent to the provider you configure.
+
+To fully clear your history, delete individual entries from the history panel or remove the recordings directory from your app data folder.

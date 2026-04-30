@@ -1,81 +1,84 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Set up Handy and complete your first transcription"
+description: "Configure Handy for the first time: grant permissions, choose a model, set your keyboard shortcut, and make your first transcription."
 ---
 
-## Get started in three steps
+After installing Handy, a few one-time setup steps get you from a fresh install to your first transcription. This guide walks through first launch, model selection, and shortcut configuration so everything is ready before you start dictating.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Launch Handy">
+    Open Handy from your Applications folder (macOS), Start menu (Windows), or application launcher (Linux). The app starts minimized to the system tray — look for the Handy icon in your menu bar or taskbar. Click it to open the settings window.
+  </Step>
+  <Step title="Grant required permissions">
+    Handy needs access to your microphone and — on macOS — the Accessibility API to register global shortcuts and paste text.
 
-### Step 1: Set up your local environment
+    **macOS**: A prompt appears on first launch asking for microphone and accessibility access. Grant both. If you dismissed either prompt, go to **System Settings → Privacy & Security** and enable them manually for Handy.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    **Windows**: Accept the microphone permission prompt when it appears, or grant it in **Settings → Privacy & Security → Microphone**.
 
-### Step 2: Deploy your changes
+    **Linux**: No additional permissions are needed beyond the text input tool installed during setup.
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    <Warning>
+      Without accessibility permission on macOS, the global keyboard shortcut will not fire and Handy cannot paste text into other applications.
+    </Warning>
+  </Step>
+  <Step title="Choose and download a model">
+    Open **Settings → Models** and select the model you want to use. Handy downloads the model file automatically on first selection — no manual download required.
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    | Model | Size | Best for |
+    |---|---|---|
+    | Whisper Small | 487 MB | Fast transcription, lower accuracy |
+    | Whisper Medium | 492 MB | Good balance of speed and accuracy |
+    | Whisper Turbo | 1,600 MB | High accuracy with GPU |
+    | Whisper Large | 1,100 MB | Highest accuracy with GPU |
+    | Parakeet V3 | 478 MB | CPU-only, fast, automatic language detection |
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    If you are unsure where to start, **Whisper Small** is a good default on any hardware. **Parakeet V3** is recommended if you don't have a discrete GPU.
 
-### Step 3: Go live
+    <Note>
+      If you are behind a firewall or proxy that blocks automatic downloads, you can install model files manually. See the [manual model installation](/troubleshooting#manual-model-installation) section in the troubleshooting guide.
+    </Note>
+  </Step>
+  <Step title="Configure your keyboard shortcut">
+    Open **Settings → Shortcuts** to review or change the transcription trigger.
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    The defaults are:
 
-## Next steps
+    - **macOS**: `Option+Space`
+    - **Windows / Linux**: `Ctrl+Space`
 
-Now that you have your docs running, explore these key features:
+    Click the shortcut field and press your preferred key combination to reassign it. Choose something that doesn't conflict with shortcuts in the applications you use most.
+
+    <Tip>
+      Handy supports two trigger modes. **Toggle mode** (the default) starts recording on the first press and stops on the second. **Push-to-talk mode** records only while you hold the key down — useful if you want precise control over when recording starts and ends, or if you are in a noisy environment. Switch between them in **Settings → Shortcuts**.
+    </Tip>
+  </Step>
+  <Step title="Make your first transcription">
+    Open any application with a text field — a notes app, a browser address bar, a chat window — and click inside it to give it focus. Then:
+
+    1. Press your transcription shortcut.
+    2. Speak a sentence or two at a normal pace.
+    3. Press the shortcut again (toggle mode) or release it (push-to-talk).
+
+    Handy processes your audio locally and pastes the transcribed text into the focused field. The first transcription may take a few extra seconds while the model warms up; subsequent ones are faster.
+  </Step>
+</Steps>
+
+## What to try next
+
+Now that Handy is working, explore a few features that improve the day-to-day experience:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Switch models" icon="microchip" href="/guides/models">
+    Compare Whisper and Parakeet models to find the best balance of speed and accuracy for your hardware.
+  </Card>
+  <Card title="Post-processing" icon="wand-magic-sparkles" href="/guides/post-processing">
+    Use an AI prompt to clean up punctuation, fix formatting, or transform transcripts automatically.
+  </Card>
+  <Card title="Keyboard shortcuts" icon="keyboard" href="/guides/shortcuts">
+    Set up separate shortcuts for transcription, post-process mode, and cancel.
+  </Card>
+  <Card title="Transcription history" icon="clock-rotate-left" href="/guides/transcription-history">
+    Browse and search everything Handy has transcribed.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

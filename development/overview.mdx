@@ -1,0 +1,96 @@
+---
+title: "Handy technical architecture: Tauri, Rust, and React"
+description: "A technical walkthrough of Handy's Tauri 2.x architecture: Rust backend, React/TypeScript frontend, key design patterns, and the full application flow."
+---
+
+Handy is built on [Tauri 2.x](https://tauri.app), which combines a Rust backend with a React and TypeScript frontend in a single native desktop binary. The Rust side handles all audio I/O, voice activity detection, model inference, and system integration. The React side renders the settings window and recording overlay. The two halves communicate exclusively through Tauri's typed command and event system, keeping the boundary clear and testable.
+
+## Key architectural patterns
+
+<CardGroup cols={2}>
+  <Card title="Manager pattern" icon="layer-group">
+    Core subsystems — Audio, Model, and Transcription — are encapsulated in manager structs initialized at startup and stored as Tauri-managed state. Every command handler retrieves the manager it needs from that state rather than holding its own reference.
+  </Card>
+  <Card title="Command-event architecture" icon="arrow-right-arrow-left">
+    The frontend sends requests to the backend as Tauri commands (typed function calls). The backend pushes updates back to the frontend as Tauri events. There is no shared mutable state between the two layers.
+  </Card>
+  <Card title="Pipeline processing" icon="pipe-section">
+    Audio flows through a linear pipeline: microphone capture → voice activity detection → Whisper or Parakeet inference → text output → clipboard paste. Each stage is independently replaceable.
+  </Card>
+  <Card title="State flow" icon="arrow-trend-right">
+    UI state lives in a Zustand store. Changes are sent to the Rust backend via a Tauri command, persisted through `tauri-plugin-store`, and pushed back to the frontend as events so all windows stay in sync.
+  </Card>
+</CardGroup>
+
+## Application flow
+
+When Handy starts, it runs through a fixed sequence before it is ready to transcribe.
+
+<Steps>
+  <Step title="Initialization">
+    The app starts minimized to the system tray. `lib.rs` sets up Tauri, initializes all managers, registers global keyboard shortcuts, and loads persisted settings from `tauri-plugin-store`.
+  </Step>
+  <Step title="Model setup">
+    On first launch, the onboarding flow prompts you to download a Whisper model (Small, Medium, Turbo, or Large). On subsequent launches the previously selected model is loaded into memory.
+  </Step>
+  <Step title="Recording">
+    A global keyboard shortcut (or a CLI flag / Unix signal) triggers the Audio manager. Microphone audio is captured via `cpal` and streamed through Silero VAD, which strips silence before the audio reaches the inference stage.
+  </Step>
+  <Step title="Processing">
+    The VAD-filtered audio is forwarded to the Transcription manager. It passes the audio to the active model (Whisper via `whisper-rs` or Parakeet via `transcribe-rs`) and waits for the inference result.
+  </Step>
+  <Step title="Output">
+    The resulting text is written to the system clipboard and pasted into whichever application was focused when you triggered the shortcut. An optional audio feedback tone plays to confirm completion.
+  </Step>
+</Steps>
+
+## Technology stack
+
+### Backend (Rust)
+
+| Library | Role |
+|---|---|
+| `whisper-rs` | Local Whisper inference with GPU acceleration |
+| `cpal` | Cross-platform audio capture and playback |
+| `vad-rs` | Voice activity detection (Silero VAD v4) |
+| `rdev` | Global keyboard shortcut registration |
+| `rubato` | Audio resampling to 16 kHz for model input |
+| `rodio` | Audio playback for feedback sounds |
+| `tauri-plugin-store` | Persistent settings storage |
+| `clap` | CLI argument parsing |
+
+### Frontend (React / TypeScript)
+
+| Library | Role |
+|---|---|
+| React 18 | UI component framework |
+| TypeScript (strict) | Type-safe frontend code |
+| Tailwind CSS 4 | Utility-first styling |
+| Zustand | Global settings state management |
+| i18next | Internationalization |
+| tauri-specta | Auto-generated type bindings between Rust and TypeScript |
+
+## Settings storage
+
+Settings are stored using `tauri-plugin-store` (a JSON file in the platform app-data directory) and loaded reactively on startup. The settings that are persisted include:
+
+- Keyboard shortcuts and push-to-talk mode
+- Microphone and output audio device selection
+- Active model and model unload timeout
+- Audio feedback, translation, and post-processing options
+
+## Single instance architecture
+
+Handy enforces single-instance behavior. If you launch a second copy while Handy is already running, the new process sends its command-line arguments to the running instance via `tauri_plugin_single_instance` and then exits immediately. This is how remote control flags like `--toggle-transcription` work — they are not processed by the second instance itself but forwarded to the first. See [CLI flags and remote control](/development/cli-reference) for the full list.
+
+## Cross-platform notes
+
+| Platform | GPU backend | Notes |
+|---|---|---|
+| macOS | Metal | Accessibility permissions required for global shortcuts |
+| Windows | Vulkan | Code signing applied to release builds |
+| Linux | OpenBLAS + Vulkan | Limited Wayland support; overlay uses GTK layer shell (disable with `HANDY_NO_GTK_LAYER_SHELL=1`) |
+
+<Note>
+  Debug mode is available in all builds. Press **Cmd+Shift+D** on macOS or **Ctrl+Shift+D** on Windows and Linux to open the debug panel and view detailed logs.
+</Note>

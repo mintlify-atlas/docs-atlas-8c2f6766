@@ -1,0 +1,121 @@
+---
+title: "Handy on Windows: install, GPU acceleration, and CLI"
+description: "Install Handy on Windows, configure global shortcuts, verify release signatures, and understand GPU acceleration and known limitations."
+---
+
+Handy runs on 64-bit Windows and integrates with the system tray for quick access. After installation, it listens for a global keyboard shortcut, records your speech, and types the transcription into whatever window has focus — entirely offline.
+
+## Installation
+
+You can install Handy from the releases page or via winget:
+
+<CodeGroup>
+
+```powershell winget
+winget install cjpais.Handy
+```
+
+```text Direct download
+Download the .msi or .exe installer from:
+https://github.com/cjpais/Handy/releases
+
+Run the installer and follow the prompts.
+```
+
+</CodeGroup>
+
+<Warning>
+The winget package is maintained by the community, not the Handy developers. For the latest verified release, download directly from the [releases page](https://github.com/cjpais/Handy/releases).
+</Warning>
+
+## Default keyboard shortcuts
+
+| Action | Shortcut |
+|---|---|
+| Toggle transcription | `Ctrl+Space` |
+| Toggle transcription with post-processing | `Ctrl+Shift+Space` |
+| Cancel recording | `Escape` |
+
+You can change these in **Settings → Keyboard Shortcuts**.
+
+## GPU acceleration
+
+Handy automatically selects GPU acceleration when a supported GPU is present. No manual configuration is needed for most setups.
+
+| GPU vendor | Backend |
+|---|---|
+| NVIDIA | Vulkan |
+| AMD | Vulkan / DirectML |
+| Intel integrated | CPU fallback |
+
+If you want to force a specific accelerator, go to **Settings → Models** and adjust the **Whisper Accelerator** option.
+
+## Debug mode
+
+Press `Ctrl+Shift+D` to open the debug panel. It shows the app data directory, active settings, and diagnostic information useful for troubleshooting model downloads or crash reports.
+
+## App data directory
+
+Handy stores models, settings, and transcription history at:
+
+```
+C:\Users\{username}\AppData\Roaming\com.pais.handy\
+```
+
+You can view this path in **Settings → About** or by opening the debug panel with `Ctrl+Shift+D`.
+
+## Known issues
+
+<AccordionGroup>
+  <Accordion title="Whisper model crashes on some configurations">
+    Whisper models crash on certain system configurations on Windows. This does not affect all users and appears to be hardware or driver dependent.
+
+    **Workaround:** Switch to the **Parakeet V3** model in **Settings → Models**. Parakeet runs on the CPU and is not affected by this issue.
+
+    If you experience a crash and are a developer, please [open an issue](https://github.com/cjpais/Handy/issues) and attach your debug logs (available from the debug panel with `Ctrl+Shift+D`).
+  </Accordion>
+</AccordionGroup>
+
+## Verifying the release signature
+
+Handy release artifacts are signed with Tauri's updater signature format. The public key is in `src-tauri/tauri.conf.json` under `plugins.updater.pubkey`.
+
+To verify a download manually, save the `pubkey` value from `tauri.conf.json` to `handy.pub.b64`, then run:
+
+```powershell
+# Replace with the file you downloaded
+$ARTIFACT = "Handy_0.8.1_x64-setup.exe"
+
+python3 - $ARTIFACT @'
+import base64, pathlib, sys
+artifact = sys.argv[1]
+pub = pathlib.Path("handy.pub.b64").read_text().strip()
+pathlib.Path("handy.pub").write_bytes(base64.b64decode(pub))
+sig = pathlib.Path(f"{artifact}.sig").read_text().strip()
+pathlib.Path(f"{artifact}.minisig").write_bytes(base64.b64decode(sig))
+'@
+
+minisign -Vm $ARTIFACT -p handy.pub -x "$ARTIFACT.minisig"
+```
+
+On success, `minisign` prints `Signature and comment signature verified`. Do not use `gpg` for these `.sig` files.
+
+## CLI usage
+
+You can control a running Handy instance from the command line or from scripts:
+
+```powershell
+# Toggle transcription on/off
+handy --toggle-transcription
+
+# Toggle transcription with post-processing
+handy --toggle-post-process
+
+# Cancel the current recording
+handy --cancel
+
+# Start minimized to tray
+handy --start-hidden
+```
+
+These flags work by launching a second instance that forwards the command to the running instance, then exits immediately.

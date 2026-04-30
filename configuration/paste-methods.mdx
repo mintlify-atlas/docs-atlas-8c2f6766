@@ -1,0 +1,127 @@
+---
+title: "Text output, paste methods, and clipboard settings"
+description: "Choose how Handy delivers transcribed text to your active application, from clipboard paste shortcuts to direct typing, external scripts, and output modifiers."
+---
+
+After transcription, Handy needs to get the text into whatever application you were using. The `paste_method` setting controls exactly how that happens. You can also adjust whether the clipboard is modified, whether a trailing space is added, how long Handy waits before pasting, and whether a submit key is pressed automatically.
+
+## Paste methods
+
+Open **Settings → Advanced → Paste Method** to change the active method.
+
+| Value | Default on | How it works |
+|-------|------------|--------------|
+| `ctrl_v` | macOS, Windows | Writes the text to the clipboard, then simulates `Cmd+V` (macOS) or `Ctrl+V` (Windows/Linux) |
+| `direct` | Linux | Types each character directly using a key-injection tool, bypassing the clipboard |
+| `shift_insert` | — | Writes to the clipboard, then simulates `Shift+Insert` (Windows/Linux only) |
+| `ctrl_shift_v` | — | Writes to the clipboard, then simulates `Ctrl+Shift+V` — useful for terminals that intercept `Ctrl+V` (Windows/Linux only) |
+| `external_script` | — | Passes the transcribed text to a script you specify (Linux only) |
+| `none` | — | Copies text to the clipboard but does not simulate any paste shortcut |
+
+### Choosing the right method
+
+<CardGroup cols={2}>
+  <Card title="Most applications (macOS/Windows)" icon="clipboard">
+    Use `ctrl_v`. It is reliable across virtually all GUI applications.
+  </Card>
+  <Card title="Terminals and text editors (Linux)" icon="terminal">
+    Use `ctrl_shift_v` if your terminal maps `Ctrl+V` to something else (such as raw input mode), or `shift_insert` for editors that support it.
+  </Card>
+  <Card title="Direct typing (Linux/Wayland)" icon="keyboard">
+    Use `direct` when clipboard-based methods fail or behave oddly. Requires a compatible typing tool such as `wtype` or `xdotool` — see [Linux notes](/platforms/linux).
+  </Card>
+  <Card title="Custom workflows" icon="code">
+    Use `external_script` to pipe transcribed text into any program or automation script you write.
+  </Card>
+</CardGroup>
+
+### External script
+
+When `paste_method` is set to `external_script`, Handy runs the script at the path stored in `external_script_path` and passes the transcribed text as its first argument.
+
+```bash example-paste.sh
+#!/usr/bin/env bash
+# $1 is the transcribed text
+echo "$1" | xdotool type --clearmodifiers --file -
+```
+
+Set the path in **Settings → Advanced → Paste Method**, then select **External Script** and enter the full path to your script.
+
+<Note>
+  External script is only available on Linux.
+</Note>
+
+## Clipboard handling
+
+The `clipboard_handling` setting controls what Handy does to the clipboard independently of the paste method.
+
+| Value | Description |
+|-------|-------------|
+| `dont_modify` | Leave the clipboard exactly as it was before the transcription (default) |
+| `copy_to_clipboard` | Write the transcribed text to the clipboard after transcription, even if a different paste method is used |
+
+Use `copy_to_clipboard` when you want the text available for manual pasting later, or when `paste_method` is `none`.
+
+## Output modifiers
+
+### Trailing space
+
+When `append_trailing_space` is `true`, Handy appends a single space character to the transcribed text before pasting. This lets you continue typing without manually inserting a space after the pasted text.
+
+Enable it in **Settings → Advanced → Append Trailing Space**.
+
+### Paste delay
+
+The `paste_delay_ms` setting (default `60` ms) adds a short pause between writing to the clipboard and simulating the paste shortcut. Some applications need a moment to process the clipboard update before accepting the paste.
+
+Increase this value if you see the previous clipboard contents pasted instead of the transcription, or if the paste action fires before the target application is ready.
+
+### Auto-submit
+
+When `auto_submit` is enabled, Handy simulates a key press immediately after pasting to submit the text — for example, to send a chat message or confirm a form field.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `auto_submit` | `false` | Enable or disable the auto-submit key press |
+| `auto_submit_key` | `enter` | Key to simulate: `enter`, `ctrl_enter`, or `cmd_enter` |
+
+Enable it in **Settings → Advanced → Auto Submit**.
+
+<Warning>
+  Auto-submit will press the configured key in whatever application is focused when transcription finishes. Make sure your target application handles that key the way you expect before enabling this setting globally.
+</Warning>
+
+## Linux: typing tools
+
+On Linux, `direct` paste mode uses an external tool to inject keystrokes. The `typing_tool` setting selects which tool to use.
+
+| Value | Description |
+|-------|-------------|
+| `auto` | Handy picks the best available tool automatically (default) |
+| `wtype` | Wayland-native typing tool. Recommended for Wayland sessions |
+| `kwtype` | KDE Wayland typing tool |
+| `dotool` | Works on both X11 and Wayland; requires the `input` group |
+| `ydotool` | Userspace input emulation; works without a display server |
+| `xdotool` | X11 typing tool. Recommended for X11 sessions |
+
+Install the tool for your display server before setting `typing_tool` to a specific value:
+
+<Tabs>
+  <Tab title="Wayland">
+    ```bash
+    # wtype (recommended)
+    sudo apt install wtype
+
+    # dotool (X11 + Wayland)
+    sudo apt install dotool
+    sudo usermod -aG input $USER   # log out and back in after this
+    ```
+  </Tab>
+  <Tab title="X11">
+    ```bash
+    sudo apt install xdotool
+    ```
+  </Tab>
+</Tabs>
+
+When `typing_tool` is `auto`, Handy attempts each available tool in order and uses the first one that works.

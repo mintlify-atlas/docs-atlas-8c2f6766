@@ -1,0 +1,119 @@
+---
+title: "Clean transcripts with AI post-processing in Handy"
+description: "Connect an LLM provider to automatically clean, punctuate, and polish your Handy transcripts — with custom prompts and auto-submit support."
+---
+
+Post-processing sends your raw transcription text to a language model immediately after Handy finishes transcribing. The LLM cleans up the output — fixing spelling, capitalization, and punctuation; converting spoken numbers to digits; replacing spoken punctuation markers with symbols; and removing filler words like "um" and "uh". The corrected text is what gets pasted into your active application. All transcription still happens locally; only the text (never audio) is sent to the LLM provider you configure.
+
+## Enabling post-processing
+
+<Steps>
+  <Step title="Open Settings → Post-Processing">
+    Navigate to **Settings → Post-Processing** in the Handy settings window.
+  </Step>
+  <Step title="Choose a provider">
+    Select a provider from the **Provider** dropdown. Each provider requires an API key except Apple Intelligence (macOS ARM only) and Custom (self-hosted).
+  </Step>
+  <Step title="Enter your API key">
+    Paste your API key into the key field for the selected provider. Keys are stored locally in Handy's settings store.
+  </Step>
+  <Step title="Select a model">
+    Choose the specific LLM model you want to use from the **Model** dropdown. Handy fetches available models from the provider's API.
+  </Step>
+  <Step title="Enable post-processing">
+    Toggle **Enable post-processing** on. You can now use the **Transcribe with Post-Processing** shortcut (`Option+Shift+Space` on macOS, `Ctrl+Shift+Space` on Windows/Linux) to trigger it.
+  </Step>
+</Steps>
+
+## Supported providers
+
+<AccordionGroup>
+  <Accordion title="OpenAI">
+    Uses the OpenAI chat completions API at `https://api.openai.com/v1`. Supports structured output. Get an API key from [platform.openai.com](https://platform.openai.com).
+  </Accordion>
+  <Accordion title="Z.AI">
+    Uses the Z.AI API at `https://api.z.ai/api/paas/v4`. Supports structured output.
+  </Accordion>
+  <Accordion title="OpenRouter">
+    Routes to hundreds of models through a single API. Uses `https://openrouter.ai/api/v1`. Supports structured output. Get an API key from [openrouter.ai](https://openrouter.ai).
+  </Accordion>
+  <Accordion title="Anthropic">
+    Uses the Anthropic Messages API at `https://api.anthropic.com/v1`. Does not support structured output. Get an API key from [console.anthropic.com](https://console.anthropic.com).
+  </Accordion>
+  <Accordion title="Groq">
+    Fast inference for open-source models. Uses `https://api.groq.com/openai/v1`. Does not support structured output. Get an API key from [console.groq.com](https://console.groq.com).
+  </Accordion>
+  <Accordion title="Cerebras">
+    High-speed inference. Uses `https://api.cerebras.ai/v1`. Supports structured output. Get an API key from [cloud.cerebras.ai](https://cloud.cerebras.ai).
+  </Accordion>
+  <Accordion title="AWS Bedrock (Mantle)">
+    Accesses AWS Bedrock models through the Mantle OpenAI-compatible endpoint at `https://bedrock-mantle.us-east-1.api.aws/v1`. Supports structured output.
+  </Accordion>
+  <Accordion title="Apple Intelligence (macOS ARM only)">
+    Runs Apple's on-device language model entirely locally — no API key required. Available only on Apple Silicon Macs running macOS Sequoia or later with Apple Intelligence enabled. Supports structured output.
+  </Accordion>
+  <Accordion title="Custom (Ollama, LM Studio, etc.)">
+    Connects to any OpenAI-compatible local or remote endpoint. The default base URL is `http://localhost:11434/v1`, which works with Ollama out of the box. You can edit the base URL in the provider settings. Does not support structured output.
+  </Accordion>
+</AccordionGroup>
+
+## The default prompt
+
+When you first enable post-processing, Handy uses a built-in prompt called **Improve Transcriptions**:
+
+```text
+Clean this transcript:
+1. Fix spelling, capitalization, and punctuation errors
+2. Convert number words to digits (twenty-five → 25, ten percent → 10%, five dollars → $5)
+3. Replace spoken punctuation with symbols (period → ., comma → ,, question mark → ?)
+4. Remove filler words (um, uh, like as filler)
+5. Keep the language in the original version (if it was french, keep it in french for example)
+
+Preserve exact meaning and word order. Do not paraphrase or reorder content.
+
+Return only the cleaned transcript.
+
+Transcript:
+${output}
+```
+
+The `${output}` placeholder is replaced with the raw transcription text before the prompt is sent.
+
+## Creating custom prompts
+
+You can write your own prompts to adapt post-processing to your workflow — for example, formatting code dictation, converting voice notes to bullet points, or enforcing a specific style guide.
+
+<Steps>
+  <Step title="Open the Prompts section">
+    In **Settings → Post-Processing**, scroll to the **Prompts** section and click **Add Prompt**.
+  </Step>
+  <Step title="Write your prompt">
+    Give the prompt a name and write the instructions. Include `${output}` where you want the transcript inserted.
+  </Step>
+  <Step title="Select the prompt">
+    Choose your new prompt from the **Active Prompt** dropdown. Handy uses it for all subsequent post-processed transcriptions.
+  </Step>
+</Steps>
+
+<Tip>
+Keep prompts focused on a single task. A prompt that does too many things can produce inconsistent results, especially with smaller models.
+</Tip>
+
+## Using the post-processing shortcut
+
+Post-processing has its own dedicated shortcut separate from plain transcription. This lets you choose on a per-dictation basis whether you want raw output or cleaned output.
+
+| Action | macOS | Windows / Linux |
+|---|---|---|
+| Transcribe (raw) | `Option+Space` | `Ctrl+Space` |
+| Transcribe with post-processing | `Option+Shift+Space` | `Ctrl+Shift+Space` |
+
+If you want post-processing to apply to every transcription automatically, you can reassign your main **Transcribe** shortcut to use the post-process action, or simply use the **Transcribe with Post-Processing** shortcut as your primary shortcut.
+
+## Auto-submit
+
+When **Auto-submit** is enabled in **Settings → Post-Processing**, Handy presses `Enter` (or another key you specify) in the active text field immediately after pasting the post-processed text. This is useful for chat applications or command-line inputs where you always want to submit after dictating.
+
+<Warning>
+Auto-submit sends the form or message immediately after pasting. Make sure the active input field is the correct one before triggering a post-processed transcription.
+</Warning>

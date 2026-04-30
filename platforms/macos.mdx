@@ -1,0 +1,147 @@
+---
+title: "Handy on macOS: install, permissions, and Apple Silicon"
+description: "Install Handy on macOS, grant microphone and accessibility permissions, configure shortcuts, and get the most out of Apple Silicon features."
+---
+
+Handy runs on both Intel and Apple Silicon Macs. Once installed and granted the necessary permissions, it sits quietly in your menu bar and responds to a global keyboard shortcut — no cloud, no account, no setup beyond the first-run wizard.
+
+## Installation
+
+You can install Handy from the releases page or via Homebrew:
+
+<CodeGroup>
+
+```bash Homebrew
+brew install --cask handy
+```
+
+```bash Direct download
+# Download the .dmg from https://github.com/cjpais/Handy/releases
+# Open the .dmg, drag Handy to Applications, then launch it.
+```
+
+</CodeGroup>
+
+<Note>
+The Homebrew cask is maintained by the community, not the Handy developers. For the latest release, check the [releases page](https://github.com/cjpais/Handy/releases) directly.
+</Note>
+
+## Required permissions
+
+macOS requires explicit user consent before Handy can record audio or interact with other apps. You need to grant two permissions after the first launch.
+
+### Microphone access
+
+Handy needs microphone access to record your speech. macOS will prompt you automatically on first use. If you dismissed the prompt, go to **System Settings → Privacy & Security → Microphone** and enable Handy.
+
+### Accessibility access
+
+Accessibility access lets Handy register global keyboard shortcuts and type transcribed text into any app. Without it, shortcuts will not fire and text cannot be pasted.
+
+<Steps>
+  <Step title="Open Privacy & Security">
+    Open **System Settings → Privacy & Security → Accessibility**.
+  </Step>
+  <Step title="Add Handy">
+    Click the **+** button and navigate to `/Applications/Handy.app`.
+  </Step>
+  <Step title="Enable the toggle">
+    Make sure the toggle next to Handy is turned on. You may be prompted for your password.
+  </Step>
+  <Step title="Restart Handy">
+    Quit and relaunch Handy for the permission change to take effect.
+  </Step>
+</Steps>
+
+## Default keyboard shortcuts
+
+| Action | Shortcut |
+|---|---|
+| Toggle transcription | `Option+Space` |
+| Toggle transcription with post-processing | `Option+Shift+Space` |
+| Cancel recording | `Escape` |
+
+You can change these in **Settings → Keyboard Shortcuts**.
+
+## Intel vs. Apple Silicon
+
+Handy supports both Intel and Apple Silicon (M-series) Macs. On Apple Silicon, Whisper inference runs on the Metal GPU, which is noticeably faster than CPU-only inference on Intel hardware.
+
+<CardGroup cols={2}>
+  <Card title="Intel Mac" icon="microchip">
+    Fully supported. Transcription runs on the CPU. The Parakeet V3 model is a good choice for faster CPU-based transcription.
+  </Card>
+  <Card title="Apple Silicon (M-series)" icon="bolt">
+    Metal GPU acceleration is used automatically for Whisper models, giving significantly faster transcription. Also unlocks Apple Intelligence post-processing.
+  </Card>
+</CardGroup>
+
+## Apple Intelligence post-processing
+
+On **macOS with Apple Silicon (ARM64)**, Handy can use Apple Intelligence as a post-processing provider. This runs entirely on-device using the system's built-in language model — no API key or internet connection needed.
+
+To enable it, go to **Settings → Post-Processing** and select **Apple Intelligence** as the provider. Apple Intelligence must be enabled and set up in **System Settings → Apple Intelligence & Siri**.
+
+<Note>
+Apple Intelligence post-processing is only available on Apple Silicon Macs running a supported macOS version. It does not appear as an option on Intel Macs.
+</Note>
+
+## Clamshell mode
+
+If you use your MacBook with the lid closed (clamshell mode), the built-in microphone is unavailable. Handy supports this scenario through a dedicated **Clamshell Microphone** setting.
+
+In **Settings → Audio**, set a **Clamshell Microphone** to specify which external microphone to use when the lid is closed. Handy will switch to it automatically when it detects clamshell mode.
+
+## Debug mode
+
+Press `Cmd+Shift+D` to open the debug panel. It shows the app data directory path, current settings, and diagnostic information useful for troubleshooting model downloads or permission issues.
+
+## App data directory
+
+Handy stores models, settings, and transcription history at:
+
+```
+~/Library/Application Support/com.pais.handy/
+```
+
+You can view this path in **Settings → About** or by opening the debug panel with `Cmd+Shift+D`.
+
+## Using the CLI
+
+When Handy is installed as an app bundle, invoke the binary directly to send commands to a running instance:
+
+```bash
+/Applications/Handy.app/Contents/MacOS/Handy --toggle-transcription
+/Applications/Handy.app/Contents/MacOS/Handy --toggle-post-process
+/Applications/Handy.app/Contents/MacOS/Handy --cancel
+```
+
+This is useful for triggering transcription from scripts, Raycast, or Alfred.
+
+<Tip>
+If you add `/Applications/Handy.app/Contents/MacOS/` to your `PATH`, you can run `Handy --toggle-transcription` directly from any terminal.
+</Tip>
+
+## Verifying the release signature
+
+Handy release artifacts are signed with Tauri's updater signature format. The public key is in `src-tauri/tauri.conf.json` under `plugins.updater.pubkey`.
+
+To verify a download manually:
+
+```bash
+# Replace with the file you downloaded
+ARTIFACT="Handy_0.8.1_aarch64.dmg"
+
+python3 - "$ARTIFACT" <<'PY'
+import base64, pathlib, sys
+artifact = sys.argv[1]
+pub = pathlib.Path("handy.pub.b64").read_text().strip()
+pathlib.Path("handy.pub").write_bytes(base64.b64decode(pub))
+sig = pathlib.Path(f"{artifact}.sig").read_text().strip()
+pathlib.Path(f"{artifact}.minisig").write_bytes(base64.b64decode(sig))
+PY
+
+minisign -Vm "$ARTIFACT" -p handy.pub -x "$ARTIFACT.minisig"
+```
+
+On success, `minisign` prints `Signature and comment signature verified`. Do not use `gpg` for these `.sig` files.

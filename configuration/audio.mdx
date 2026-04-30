@@ -1,0 +1,83 @@
+---
+title: "Configure audio devices and recording settings in Handy"
+description: "Configure microphone selection, clamshell mode, output devices, audio feedback sounds, and recording behavior to suit your hardware and workflow."
+---
+
+Handy records from your microphone, filters silence using Voice Activity Detection (VAD), and optionally plays audio feedback sounds through your speakers. This page covers every audio-related setting so you can tune the recording experience for your device and environment.
+
+## Selecting a microphone
+
+By default, Handy uses whichever input device your operating system treats as the system default. To use a specific microphone instead, open **Settings → Audio** and choose a device from the **Microphone** dropdown. The selected device name is stored in `selected_microphone`.
+
+If you unplug the selected device, Handy falls back to the system default until you reconnect or choose a different device.
+
+## Clamshell mode (macOS)
+
+On MacBooks, the built-in microphone may become unavailable or switch when the lid is closed and an external display is connected (clamshell mode). The `clamshell_microphone` setting lets you specify which microphone to use in that state — typically a USB or Bluetooth microphone connected to your desk setup.
+
+When the lid is open, Handy uses `selected_microphone` as normal. When the lid is closed, it switches to `clamshell_microphone`. If `clamshell_microphone` is not set, Handy uses `selected_microphone` regardless of lid state.
+
+<Tip>
+  Set `clamshell_microphone` to your external microphone and `selected_microphone` to your built-in mic so Handy automatically switches as you open and close your laptop.
+</Tip>
+
+## Output device for audio feedback
+
+The `selected_output_device` setting controls which speaker or headphone output is used when playing audio feedback sounds. When set to `null` (the default), Handy uses the system default output device.
+
+## Always-on microphone mode
+
+When `always_on_microphone` is enabled, Handy keeps the microphone open and streaming between recordings rather than releasing it after each transcription. This reduces the delay when you press the shortcut because Handy does not need to re-initialize the audio device.
+
+<Warning>
+  Always-on microphone mode holds the audio device exclusively. Other applications that try to use the same device may be blocked, or the device may be unavailable for other purposes while Handy is running.
+</Warning>
+
+Enable it in **Settings → Audio → Always On Microphone**.
+
+## Audio feedback
+
+Handy can play a short sound when recording starts and stops, giving you a clear audible cue without having to watch the overlay.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `audio_feedback` | `false` | Enable or disable feedback sounds |
+| `audio_feedback_volume` | `1.0` | Volume level from `0.0` (silent) to `1.0` (full) |
+| `sound_theme` | `marimba` | The sound set to use |
+
+### Sound themes
+
+<CardGroup cols={3}>
+  <Card title="Marimba" icon="music">
+    Soft, wooden mallet tones. The default theme.
+  </Card>
+  <Card title="Pop" icon="bell">
+    Crisp, bright click sounds.
+  </Card>
+  <Card title="Custom" icon="folder-open">
+    Uses audio files you provide. Place `custom_start.wav` and `custom_stop.wav` in the `resources` directory inside your app data folder.
+  </Card>
+</CardGroup>
+
+Change the theme in **Settings → Audio → Sound Theme**.
+
+## Mute while recording
+
+When `mute_while_recording` is enabled, Handy mutes the selected output device for the duration of each recording. This prevents audio playing through your speakers from leaking into the microphone and affecting transcription accuracy.
+
+Enable it in **Settings → Audio → Mute While Recording**.
+
+## Extra recording buffer
+
+The `extra_recording_buffer_ms` setting adds a short window of audio captured after you release the shortcut (in push-to-talk mode) or stop recording. This catches the last syllable of a word if you release the key slightly early.
+
+The default value is `0` (no extra buffer). Increase it in small increments — 100 to 200 ms is usually enough.
+
+## Voice Activity Detection (VAD)
+
+Handy uses Silero VAD to detect which parts of the audio stream contain speech. Audio frames classified as silence are dropped before the recording reaches the transcription model. This has two benefits:
+
+- **Accuracy**: Whisper and Parakeet perform better when fed clean speech rather than background noise and silence.
+- **Speed**: Shorter audio inputs transcribe faster, reducing the time between releasing the shortcut and seeing your text appear.
+
+VAD runs locally and requires no configuration. If you notice the beginning or end of your speech being cut off, increase `extra_recording_buffer_ms` to give VAD more margin.

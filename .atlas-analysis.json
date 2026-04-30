@@ -1,0 +1,108 @@
+{
+  "projectType": "saas",
+  "projectName": "Handy",
+  "projectDescription": "A free, open source, cross-platform desktop application for offline speech-to-text transcription using Whisper and Parakeet models.",
+  "theme": "almond",
+  "primaryColor": "#f9a2ca",
+  "lightColor": "#946474",
+  "darkColor": "#3e2636",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Using Handy",
+            "pages": [
+              "guides/models",
+              "guides/shortcuts",
+              "guides/post-processing",
+              "guides/transcription-history"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/settings-reference",
+              "configuration/audio",
+              "configuration/keyboard-shortcuts",
+              "configuration/paste-methods"
+            ]
+          },
+          {
+            "group": "Platform Guides",
+            "pages": [
+              "platforms/macos",
+              "platforms/windows",
+              "platforms/linux"
+            ]
+          },
+          {
+            "group": "Troubleshooting & Contributing",
+            "pages": [
+              "troubleshooting",
+              "contributing",
+              "contributing-translations"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Development",
+        "groups": [
+          {
+            "group": "Architecture",
+            "pages": [
+              "development/overview",
+              "development/backend",
+              "development/frontend"
+            ]
+          },
+          {
+            "group": "Building",
+            "pages": [
+              "development/building",
+              "development/cli-reference"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Fully offline speech-to-text transcription using Whisper and Parakeet models",
+    "Global keyboard shortcuts with push-to-talk and toggle modes",
+    "Voice Activity Detection (VAD) with Silero to filter silence",
+    "GPU acceleration on macOS (Metal), Windows (Vulkan/CUDA), and Linux (OpenBLAS/Vulkan)",
+    "AI post-processing to clean and improve transcripts via OpenAI, Anthropic, Groq, and more",
+    "Cross-platform: macOS, Windows, and Linux",
+    "Custom dictionary and filler word filtering",
+    "Multi-language transcription with automatic language detection (Parakeet)",
+    "Translation to English from other languages (Whisper)",
+    "Transcript history with configurable retention",
+    "Internationalized UI (English, Chinese, French, German, Japanese, Spanish, Vietnamese)",
+    "CLI flags for remote control and scripting",
+    "Raycast extension integration"
+  ],
+  "publicApiSurface": [
+    "--toggle-transcription (CLI flag)",
+    "--toggle-post-process (CLI flag)",
+    "--cancel (CLI flag)",
+    "--start-hidden (CLI flag)",
+    "--no-tray (CLI flag)",
+    "--debug (CLI flag)",
+    "SIGUSR2 signal: toggle transcription",
+    "SIGUSR1 signal: toggle transcription with post-processing",
+    "HANDY_NO_GTK_LAYER_SHELL=1 env var (Linux)",
+    "WEBKIT_DISABLE_DMABUF_RENDERER=1 env var (Linux)",
+    "Tauri commands: audio, history, models, transcription"
+  ]
+}

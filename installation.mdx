@@ -1,0 +1,186 @@
+---
+title: "Install Handy on macOS, Windows, and Linux systems"
+description: "Download and install Handy on your platform. Pre-built binaries are available for macOS, Windows, and Linux with no build step required."
+---
+
+Handy ships pre-built binaries for all supported platforms. You can download from the GitHub releases page or use your platform's package manager. No build step, no runtime dependencies — download, install, and launch.
+
+## System requirements
+
+Before installing, check that your hardware meets the minimum requirements for the model you plan to use.
+
+### Whisper models
+
+Whisper models use GPU acceleration when available. Without a supported GPU, inference falls back to CPU and will be slower.
+
+| Platform | Recommended hardware |
+|---|---|
+| macOS | M-series or Intel Mac |
+| Windows | Intel, AMD, or NVIDIA GPU |
+| Linux | Intel, AMD, or NVIDIA GPU (Ubuntu 22.04 or 24.04) |
+
+### Parakeet V3 model
+
+Parakeet V3 runs on CPU only, making it a good choice if you don't have a supported GPU.
+
+- **Minimum CPU**: Intel Skylake (6th gen) or equivalent AMD
+- **Typical speed**: approximately 5× real-time on mid-range hardware (tested on an i5)
+- **Language detection**: automatic — no manual selection required
+
+## Install Handy
+
+<Tabs>
+  <Tab title="macOS">
+    <Steps>
+      <Step title="Download the installer">
+        Go to the [Handy releases page](https://github.com/cjpais/Handy/releases) and download the latest `.dmg` file for your architecture:
+
+        - **Apple Silicon (M1/M2/M3/M4)**: `Handy_x.x.x_aarch64.dmg`
+        - **Intel**: `Handy_x.x.x_x64.dmg`
+
+        Alternatively, install via Homebrew:
+
+        ```bash
+        brew install --cask handy
+        ```
+
+        <Note>
+          The Homebrew cask is not maintained by the Handy developers. For the latest release, download directly from GitHub.
+        </Note>
+      </Step>
+      <Step title="Open the DMG and drag Handy to Applications">
+        Double-click the downloaded `.dmg` file, then drag **Handy** into your **Applications** folder.
+      </Step>
+      <Step title="Launch Handy">
+        Open Handy from your Applications folder or Spotlight. macOS may show a security prompt on first launch — click **Open** to proceed.
+      </Step>
+      <Step title="Grant required permissions">
+        Handy needs two system permissions to function:
+
+        - **Microphone** — to record your voice.
+        - **Accessibility** — to register global keyboard shortcuts and paste text into other applications.
+
+        macOS will prompt you for both on first launch. You can also grant them manually in **System Settings → Privacy & Security**.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Windows">
+    <Steps>
+      <Step title="Download the installer">
+        Go to the [Handy releases page](https://github.com/cjpais/Handy/releases) and download the latest `.msi` installer.
+
+        Alternatively, install via winget:
+
+        ```powershell
+        winget install cjpais.Handy
+        ```
+
+        <Note>
+          The winget package is not maintained by the Handy developers. For the latest release, download directly from GitHub.
+        </Note>
+      </Step>
+      <Step title="Run the installer">
+        Double-click the `.msi` file and follow the installation wizard. Windows SmartScreen may show a warning on first run — click **More info → Run anyway** to proceed.
+      </Step>
+      <Step title="Launch Handy">
+        Handy will be available in the Start menu after installation. Launch it and it will appear in the system tray.
+      </Step>
+      <Step title="Grant required permissions">
+        Windows will prompt for microphone access on first launch. Accept the prompt, or grant it manually in **Settings → Privacy & Security → Microphone**.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Linux">
+    <Steps>
+      <Step title="Download a package for your distribution">
+        Go to the [Handy releases page](https://github.com/cjpais/Handy/releases) and download the package that matches your distribution:
+
+        - **`.deb`** — Ubuntu, Debian, and derivatives
+        - **`.rpm`** — Fedora, RHEL, and derivatives
+        - **`.AppImage`** — distribution-independent (run anywhere)
+      </Step>
+      <Step title="Install the package">
+        <Tabs>
+          <Tab title="deb (Ubuntu/Debian)">
+            ```bash
+            sudo dpkg -i Handy_x.x.x_amd64.deb
+            ```
+          </Tab>
+          <Tab title="rpm (Fedora/RHEL)">
+            ```bash
+            sudo rpm -i Handy-x.x.x-1.x86_64.rpm
+            ```
+          </Tab>
+          <Tab title="AppImage">
+            ```bash
+            chmod +x Handy_x.x.x_amd64.AppImage
+            ./Handy_x.x.x_amd64.AppImage
+            ```
+          </Tab>
+        </Tabs>
+      </Step>
+      <Step title="Install the gtk-layer-shell runtime library">
+        Handy requires `gtk-layer-shell` at runtime. Install it for your distribution:
+
+        | Distribution | Command |
+        |---|---|
+        | Ubuntu/Debian | `sudo apt install libgtk-layer-shell0` |
+        | Fedora/RHEL | `sudo dnf install gtk-layer-shell` |
+        | Arch Linux | `sudo pacman -S gtk-layer-shell` |
+
+        If Handy fails to start with a `libgtk-layer-shell.so.0` error, this package is the fix.
+      </Step>
+      <Step title="Install a text input tool">
+        Handy needs a helper tool to paste transcribed text into other applications. Install the one that matches your display server:
+
+        | Display server | Tool | Install command |
+        |---|---|---|
+        | X11 | `xdotool` | `sudo apt install xdotool` |
+        | Wayland | `wtype` | `sudo apt install wtype` |
+        | Both | `dotool` | `sudo apt install dotool` |
+
+        <Note>
+          If you use `dotool`, you also need to add your user to the `input` group and log out and back in: `sudo usermod -aG input $USER`
+        </Note>
+      </Step>
+      <Step title="Launch Handy">
+        Start Handy from your application launcher or run `handy` in a terminal. The app will appear in the system tray.
+      </Step>
+    </Steps>
+
+    <Warning>
+      **Wayland users**: global keyboard shortcuts are not supported natively under Wayland. You will need to configure a custom shortcut in your desktop environment or window manager that calls `handy --toggle-transcription`. See the [Linux platform guide](/platforms/linux) for per-environment instructions.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## Verify a release signature
+
+Handy release artifacts are signed with Tauri's updater signature format. To verify a download, retrieve the public key from `src-tauri/tauri.conf.json` under `plugins.updater.pubkey`, then run:
+
+```bash
+# Replace with the file you downloaded
+ARTIFACT="Handy_0.8.1_amd64.AppImage"
+
+python3 - "$ARTIFACT" <<'PY'
+import base64, pathlib, sys
+
+artifact = sys.argv[1]
+
+pub = pathlib.Path("handy.pub.b64").read_text().strip()
+pathlib.Path("handy.pub").write_bytes(base64.b64decode(pub))
+
+sig = pathlib.Path(f"{artifact}.sig").read_text().strip()
+pathlib.Path(f"{artifact}.minisig").write_bytes(base64.b64decode(sig))
+PY
+
+minisign -Vm "$ARTIFACT" \
+  -p handy.pub \
+  -x "$ARTIFACT.minisig"
+```
+
+A successful verification prints `Signature and comment signature verified`.
+
+## Next steps
+
+Once Handy is running, continue to the [Quickstart](/quickstart) to configure your keyboard shortcut and make your first transcription.

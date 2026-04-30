@@ -1,0 +1,89 @@
+---
+title: "Keyboard shortcut settings, bindings, and push-to-talk"
+description: "Configure global keyboard shortcuts for recording, post-processing, and cancelling, with platform defaults, push-to-talk mode, and implementation options."
+---
+
+Handy listens for global keyboard shortcuts so you can start and stop recording from any application without switching focus. This page explains which shortcuts are available, their default bindings on each platform, how push-to-talk mode works, and how to change the shortcut implementation if you run into compatibility issues.
+
+## Available shortcuts
+
+| ID | Name | Description |
+|----|------|-------------|
+| `transcribe` | Transcribe | Start or stop a recording and transcribe the result |
+| `transcribe_with_post_process` | Transcribe with post-processing | Start or stop a recording, transcribe, and then apply the selected AI post-processing prompt |
+| `cancel` | Cancel | Abort the current recording without transcribing |
+
+## Default bindings by platform
+
+| Shortcut | macOS | Windows | Linux |
+|----------|-------|---------|-------|
+| Transcribe | `Option+Space` | `Ctrl+Space` | `Ctrl+Space` |
+| Transcribe with post-processing | `Option+Shift+Space` | `Ctrl+Shift+Space` | `Ctrl+Shift+Space` |
+| Cancel | `Escape` | `Escape` | `Escape` |
+
+## Push-to-talk vs toggle mode
+
+The `push_to_talk` setting controls how the transcription shortcut behaves:
+
+<CardGroup cols={2}>
+  <Card title="Push-to-talk (default)" icon="microphone">
+    Hold the shortcut to record. Handy transcribes as soon as you release the key. This is the default (`push_to_talk: true`).
+  </Card>
+  <Card title="Toggle mode" icon="toggle-on">
+    Press the shortcut once to start recording, then press it again to stop and transcribe (`push_to_talk: false`). Useful when you want to speak for an extended time without holding a key.
+  </Card>
+</CardGroup>
+
+Change the mode in **Settings → Shortcuts → Push to Talk**.
+
+## Changing your shortcuts
+
+<Steps>
+  <Step title="Open Settings">
+    Click the Handy icon in your menu bar or system tray, then select **Settings**.
+  </Step>
+  <Step title="Navigate to Shortcuts">
+    Select the **Shortcuts** section from the sidebar.
+  </Step>
+  <Step title="Click a binding field">
+    Click on the binding you want to change. The field will enter capture mode.
+  </Step>
+  <Step title="Press your desired key combination">
+    Press the key combination you want to use. Handy records the combination and saves it immediately.
+  </Step>
+</Steps>
+
+<Note>
+  Shortcuts must be global key combinations not already claimed by the operating system or another application. If a shortcut fails to register, try a different combination.
+</Note>
+
+## macOS: accessibility permissions
+
+On macOS, Handy needs the **Accessibility** permission to listen for global keyboard events. Without it, shortcuts will not fire when another application is in focus.
+
+<Steps>
+  <Step title="Open System Settings">
+    Go to **System Settings → Privacy & Security → Accessibility**.
+  </Step>
+  <Step title="Enable Handy">
+    Find Handy in the list and toggle it on. You may need to click the lock icon and authenticate first.
+  </Step>
+  <Step title="Restart Handy">
+    Quit and relaunch Handy for the permission to take effect.
+  </Step>
+</Steps>
+
+## Keyboard implementation
+
+The `keyboard_implementation` setting selects the backend Handy uses to register and listen for global shortcuts.
+
+| Value | Default on | Description |
+|-------|------------|-------------|
+| `handy_keys` | macOS, Windows | Handy's own keyboard hook implementation. Recommended for macOS and Windows |
+| `tauri` | Linux | Uses Tauri's built-in global shortcut plugin |
+
+You can switch implementations in **Settings → Advanced → Keyboard Implementation** if you encounter problems with shortcut detection.
+
+<Tip>
+  On Linux with Wayland, the Tauri backend cannot register true global shortcuts. Use the [CLI flags](/platforms/linux) (`--toggle-transcription`, `--toggle-post-process`, `--cancel`) with your desktop environment's custom shortcut manager instead.
+</Tip>

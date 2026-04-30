@@ -1,0 +1,235 @@
+---
+title: "Build Handy from source on macOS, Windows, and Linux"
+description: "Step-by-step instructions for building Handy from source on macOS, Windows, and Linux — including prerequisites, the VAD model download, and production builds."
+---
+
+Handy is a Tauri 2.x application, so building it requires both a Rust toolchain and a JavaScript package manager. The instructions below cover the one-time environment setup for each platform and the commands you will use daily during development.
+
+## Prerequisites
+
+All platforms require:
+
+- [Rust](https://rustup.rs/) (latest stable — install via `rustup`)
+- [Bun](https://bun.sh/) package manager
+- Tauri system dependencies (see the platform-specific sections below)
+
+<Tabs>
+  <Tab title="macOS">
+    Install the Xcode Command Line Tools. You do not need the full Xcode IDE.
+
+    ```bash
+    xcode-select --install
+    ```
+
+    Rust is installed separately via `rustup`:
+
+    ```bash
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+    ```
+
+    <Note>
+      If you encounter a cmake error when running `bun tauri dev`, prefix the command with the policy workaround:
+
+      ```bash
+      CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run tauri dev
+      ```
+    </Note>
+  </Tab>
+  <Tab title="Windows">
+    Install one of:
+
+    - **Visual Studio 2019 or 2022** with the "Desktop development with C++" workload, or
+    - **Microsoft C++ Build Tools 2019 or 2022** (standalone, no full IDE required)
+
+    Both are available from the [Visual Studio downloads page](https://visualstudio.microsoft.com/downloads/).
+
+    Install Rust via `rustup`:
+
+    ```powershell
+    winget install Rustlang.Rustup
+    ```
+
+    Install Bun:
+
+    ```powershell
+    powershell -c "irm bun.sh/install.ps1 | iex"
+    ```
+  </Tab>
+  <Tab title="Linux">
+    Install the system libraries required by Tauri, ALSA, Vulkan, GTK, and WebKit. The exact package names vary by distribution.
+
+    <CodeGroup>
+    ```bash Ubuntu / Debian
+    sudo apt update
+    sudo apt install \
+      build-essential \
+      libasound2-dev \
+      pkg-config \
+      libssl-dev \
+      libvulkan-dev \
+      vulkan-tools \
+      glslc \
+      libgtk-3-dev \
+      libwebkit2gtk-4.1-dev \
+      libayatana-appindicator3-dev \
+      librsvg2-dev \
+      libgtk-layer-shell0 \
+      libgtk-layer-shell-dev \
+      patchelf \
+      cmake
+    ```
+
+    ```bash Fedora / RHEL
+    sudo dnf groupinstall "Development Tools"
+    sudo dnf install \
+      alsa-lib-devel \
+      pkgconf \
+      openssl-devel \
+      vulkan-devel \
+      gtk3-devel \
+      webkit2gtk4.1-devel \
+      libappindicator-gtk3-devel \
+      librsvg2-devel \
+      gtk-layer-shell \
+      gtk-layer-shell-devel \
+      cmake
+    ```
+
+    ```bash Arch Linux
+    sudo pacman -S \
+      base-devel \
+      alsa-lib \
+      pkgconf \
+      openssl \
+      vulkan-devel \
+      gtk3 \
+      webkit2gtk-4.1 \
+      libappindicator-gtk3 \
+      librsvg \
+      gtk-layer-shell \
+      cmake
+    ```
+    </CodeGroup>
+
+    Then install Rust:
+
+    ```bash
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+    ```
+  </Tab>
+</Tabs>
+
+## Setup
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone git@github.com:cjpais/Handy.git
+    cd Handy
+    ```
+  </Step>
+  <Step title="Install JavaScript dependencies">
+    ```bash
+    bun install
+    ```
+  </Step>
+  <Step title="Download the VAD model">
+    Handy uses Silero VAD v4 for voice activity detection. The ONNX model file is not included in the repository and must be downloaded before the app will start.
+
+    ```bash
+    mkdir -p src-tauri/resources/models
+    curl -o src-tauri/resources/models/silero_vad_v4.onnx \
+      https://blob.handy.computer/silero_vad_v4.onnx
+    ```
+  </Step>
+  <Step title="Start the development server">
+    ```bash
+    bun run tauri dev
+    ```
+
+    This compiles the Rust backend (first run takes several minutes) and launches the app with Vite's hot-module reload active for the frontend. Subsequent launches are faster because Rust only recompiles changed code.
+
+    On macOS, if you see a cmake error, use:
+
+    ```bash
+    CMAKE_POLICY_VERSION_MINIMUM=3.5 bun run tauri dev
+    ```
+  </Step>
+</Steps>
+
+## Build for production
+
+```bash
+bun run tauri build
+```
+
+This produces a release binary and platform-specific bundles in `src-tauri/target/release/bundle/`:
+
+| Platform | Bundle formats |
+|---|---|
+| macOS | `.dmg`, `.app` |
+| Windows | `.msi`, `.exe` installer |
+| Linux | `.deb`, `.rpm`, `.AppImage` |
+
+## Linux install from the deb bundle
+
+The raw binary at `src-tauri/target/release/handy` cannot run standalone — it expects Tauri resource files (tray icons, sounds, the VAD model) to be located at specific paths relative to the binary. The safest way to install a self-built binary on any Linux distribution is to extract and install the `.deb` bundle:
+
+```bash
+cd /tmp
+ar x /path/to/Handy/src-tauri/target/release/bundle/deb/Handy_*_amd64.deb data.tar.gz
+tar xzf data.tar.gz
+sudo cp usr/bin/handy /usr/bin/
+sudo cp -r usr/lib/Handy /usr/lib/
+sudo cp -r usr/share/icons/hicolor/* /usr/share/icons/hicolor/
+sudo cp usr/share/applications/Handy.desktop /usr/share/applications/
+```
+
+After subsequent rebuilds, only the binary needs updating (resources do not change unless you update upstream):
+
+```bash
+sudo cp src-tauri/target/release/handy /usr/bin/
+```
+
+## Troubleshooting: AppImage fails on Arch and rolling-release distros
+
+Tauri uses `linuxdeploy` to build AppImages. On rolling-release distributions (Arch, CachyOS, Manjaro, EndeavourOS), the bundled `strip` binary inside `linuxdeploy` is too old to process system libraries built with recent toolchains. The Tauri error message is misleading:
+
+```
+Bundling Handy_*_amd64.AppImage
+failed to bundle project `failed to run linuxdeploy`
+```
+
+To see the actual error, run `linuxdeploy` manually:
+
+```bash
+cd src-tauri/target/release/bundle/appimage
+~/.cache/tauri/linuxdeploy-x86_64.AppImage --appimage-extract-and-run \
+  --appdir Handy.AppDir --plugin gtk --output appimage
+```
+
+**Workaround:** Skip the AppImage bundle and build only the deb package, then install using the deb extraction method above:
+
+```bash
+bun run tauri build -- --bundles deb
+```
+
+<Warning>
+  The `.deb` workaround applies to the build step only. The installed binary runs normally on Arch and other rolling-release distributions.
+</Warning>
+
+## Dev commands reference
+
+| Command | Description |
+|---|---|
+| `bun run tauri dev` | Start app in development mode (Rust + Vite HMR) |
+| `bun run dev` | Start Vite dev server only (frontend preview, no Tauri) |
+| `bun run build` | Compile TypeScript and bundle frontend with Vite |
+| `bun run preview` | Preview the built frontend in a browser |
+| `bun run lint` | Run ESLint on `src/` |
+| `bun run lint:fix` | Run ESLint with auto-fix |
+| `bun run format` | Run Prettier (frontend) + `cargo fmt` (backend) |
+| `bun run format:check` | Check formatting without writing changes |
+| `bun run format:frontend` | Run Prettier only |
+| `bun run format:backend` | Run `cargo fmt` only |
+| `bun run check:translations` | Find missing i18n keys across locales |
